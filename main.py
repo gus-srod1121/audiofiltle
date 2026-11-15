@@ -1,5 +1,8 @@
+from test_client import Client as TestClient
+
+
 def main():
-    client = Client() # Error
+    client = TestClient()
 
 if __name__ == "__main__":
     main()
