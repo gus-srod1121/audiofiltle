@@ -1,2 +1,2 @@
-from engine import Engine
-from audio_sample import AudioSample
+from .game_engine import GameEngine
+from .audio_sample import AudioSample

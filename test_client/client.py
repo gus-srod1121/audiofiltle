@@ -1,42 +1,64 @@
-from game_engine import Engine
-from . import Colors
+from game_engine import GameEngine
+
 class Client:
-    def __init__(self, engine = Engine()):
-        self.engine = engine
-
-    def start_game(self):
-        self.engine.start_game()
-
-        print("Guess the correct frequency:")
-        self.run_game()
+    def __init__(self, game_engine=GameEngine()):
+        self.engine = game_engine
 
     def run_game(self):
+        game = self.engine
+        game.start_game()
+
+        print("=" * 20)
+        print("AUDIOFILTLE")
+        print("=" * 20)
+
+        print(f"Target Freq Range: {game.FREQ_RANGE[0]} Hz to {game.FREQ_RANGE[1]} Hz")
+        print(f"Guess within {game.WIN_MARGIN} in under {game.MAX_ATTEMPTS} to win!")
+
         while True:
-            guess = input("Your guess: ")
+            if not game.is_running:
+                print("YOU WIN!" if game.won else "YOU LOSE")
+                choice = self.promptConfirm("Would you like to play again?")
+                if (choice):
+                    game.reset_game()
+                    print("=" * 20)
+                    print("RESTARTING GAME")
+                    print("=" * 20)
+                    continue
+                else:
+                    print("Goodbye!")
+                    return
+
+            print(f"{game.attempts_left} attempts remaining.")
+            guess_freq = self.promptNumInput("Enter a frequency:")
+
+            result = game.guess(guess_freq)
+            status = result["status"]
+
+            match(status):
+                case "CORRECT":
+                    print(f"CORRECT! The real frequency was {game.target_freq}!")
+                case "TOO_LOW":
+                    print("Too low")
+                case "TOO_HIGH":
+                    print("Too high")
+                case "_":
+                    print("Error reading result")
+
+    def promptConfirm(self, prompt: str):
+        while True:
+            choice = input(prompt + " (Y/N) ").strip().upper()
+            if choice[0] == 'Y':
+                return True
+            elif choice[0] == 'N':
+                return False
+
+            print("You must answer with Y or N\n")
+
+    def promptNumInput(self, prompt: str):
+        while True:
+            answer = input(prompt + " ")
             try:
-                guess = int(guess)
+                return int(answer)
             except ValueError:
-                print("Invalid Input")
-                continue
-
-            distance = self.__guess(guess)
-            dist_color = Colors(distance)
-            print(f"Distance: {dist_color.name}")
-            if (distance == 0):
-                print("YOU WIN!")
-                break
-            else:
-                if (not self.engine.attempts_remaining):
-                    print("YOU LOSE!")
-                    break
-
-
-    def stop_game(self):
-        self.engine.stop_game()
-
-    def __guess(self, guess_freq):
-        num = self.engine.guess(guess_freq)
-
-
-    def __print_clues(self):
-        pass
+                print("Answer must be a whole number")
