@@ -8,18 +8,27 @@ class Engine:
 
     is_running = False
 
-    secret_freq = 0
-    attempt_count = 0
+    target_freq = 0
+    attempt_left = 0
 
     def start_game(self):
+        """Starts the game with a random target frequency"""
         self.is_running = True
 
-        self.generate_secret_freq()
-        self.attempt_count = 0
+        self.generate_secret_freq(self.FREQ_RANGE[0], self.FREQ_RANGE[1])
+        self.attempt_left = 0
 
+    """
+    """
     def stop_game(self):
+        """Stops the game"""
         self.is_running = False
-        self.attempt_count = 0
+        self.attempt_left = 0
+
+    def reset_game(self):
+        """Resets the game"""
+        self.stop_game()
+        self.start_game()
 
     def check_guess(self, guess, secret_value):
         dist = abs(secret_value - guess)
@@ -30,15 +39,18 @@ class Engine:
         else:
             return Evaluation.WRONG
 
-    def generate_secret_freq(self):
-        self.secret_freq = random.randrange(200, 20000, step=100)
+    def generate_secret_freq(self, min_freq, max_freq, step = 100):
+        self.target_freq = random.randrange(min_freq, max_freq, step)
 
     def guess(self, guess):
-        self.attempt_count += 1
-        return self.check_guess(guess, self.secret_freq)
+        if (self.is_running):
+            raise RuntimeError("There is no game running")
+
+        self.attempt_left += 1
+        return self.check_guess(guess, self.target_freq)
 
     def attempts_remaining(self):
-        if (self.attempt_count < self.MAX_ATTEMPTS):
+        if (self.attempt_left < self.MAX_ATTEMPTS):
             self.stop_game
             return False
 
