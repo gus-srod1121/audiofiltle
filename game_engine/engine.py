@@ -10,6 +10,11 @@ class Engine:
 
     target_freq = 0
     attempt_left = 0
+    won = False
+    status = "N/A"
+
+    HISTORY_SIZE = 10
+    history = []
 
     def start_game(self):
         """Starts the game with a random target frequency"""
@@ -21,7 +26,16 @@ class Engine:
     """
     """
     def stop_game(self):
-        """Stops the game"""
+        """Stops the game and saves it in history"""
+        result = {
+            "won": self.won,
+            "status": self.status,
+            "attempts_remaining": self.attempts_remaining,
+        }
+        self.history.append(result)
+        if len(self.history) > self.HISTORY_SIZE:
+            self.history.pop()
+
         self.is_running = False
         self.attempt_left = 0
 
@@ -31,10 +45,10 @@ class Engine:
         self.start_game()
 
     def check_guess(self, guess, secret_value):
-        dist = abs(secret_value - guess)
-        if dist < self.WIN_MARGIN:
+        diff = abs(secret_value - guess)
+        if diff < self.WIN_MARGIN:
             return Evaluation.CORRECT
-        elif dist < self.WIN_MARGIN * 4:
+        elif diff < self.WIN_MARGIN * 4:
             return Evaluation.CLOSE
         else:
             return Evaluation.WRONG
@@ -43,7 +57,7 @@ class Engine:
         self.target_freq = random.randrange(min_freq, max_freq, step)
 
     def guess(self, guess):
-        if (self.is_running):
+        if (not self.is_running):
             raise RuntimeError("There is no game running")
 
         self.attempt_left += 1
@@ -51,10 +65,13 @@ class Engine:
 
     def attempts_remaining(self):
         if (self.attempt_left < self.MAX_ATTEMPTS):
-            self.stop_game
+            self.stop_game()
             return False
 
+    def get_history(self):
+        return [hist.copy() for hist in self.history]
+
 class Evaluation:
-    CORRECT = 0,
-    CLOSE = 1,
+    CORRECT = 0
+    CLOSE = 1
     WRONG = 2
