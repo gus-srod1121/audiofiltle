@@ -1,5 +1,5 @@
 def main():
-    client = 0
+    client = Client() # Error
 
 if __name__ == "__main__":
     main()
