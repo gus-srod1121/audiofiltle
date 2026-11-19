@@ -17,7 +17,7 @@ def main():
 
     # LOW PASS
     print("Applying low-pass filter")
-    f_c = 12000
+    f_c = 440
     lpf_song = AudioFilter.apply_pass_filter(song, f_c, AudioFilter.PassFilters.LOW_PASS)
 
     print("Playing low-pass song clip")
