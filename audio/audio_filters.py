@@ -2,6 +2,7 @@ from enum import Enum, auto
 import numpy as np
 import scipy.signal as signal
 from .audio_sample import AudioSample
+from assets import Assets
 
 
 class AudioFilter:
@@ -12,7 +13,10 @@ class AudioFilter:
         HIGH_PASS = "high"
 
     class ConvolutionPresets(Enum):
-        ECHO_FART = "fart-with-echo-and-reverb.mp3"
+        ECHO_FART = Assets.Convolution.FART_REVERB_NOISE
+        LEGO_YODA_DEATH = Assets.Convolution.LEGO_YODA_DEATH
+        FADING_SCREAM = Assets.Convolution.FADING_SCREAM
+        LONG_BRAIN_FART = Assets.Convolution.LONG_BRAIN_FART
 
     @staticmethod
     def apply_pass_filter(audio_sample: AudioSample, cutoff_freq, filter_type: PassFilters) -> AudioSample:
