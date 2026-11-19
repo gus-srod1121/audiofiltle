@@ -16,7 +16,7 @@ class AudioSample:
             self.samples = np.array([], dtype=np.float32)
 
     @classmethod
-    def from_file(cls, filepath, max_duration, volume):
+    def from_file(cls, filepath, max_duration, volume, sample_rate = SAMPLE_RATE):
         """Creates an AudioSample object from a file."""
         decoded_audio = miniaudio.decode_file(
             filename=filepath,
@@ -25,10 +25,11 @@ class AudioSample:
             nchannels=1,
         )
         samples = np.frombuffer(decoded_audio.samples, dtype=np.float32)
-        max_samples = int(cls.SAMPLE_RATE * max_duration)
+        max_samples = int(sample_rate * max_duration)
         return cls(
             samples[:max_samples],
             volume=volume,
+            sample_rate=sample_rate,
         )
 
     def copy(self):
