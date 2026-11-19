@@ -11,6 +11,9 @@ class AudioFilter:
         LOW_PASS = "low"
         HIGH_PASS = "high"
 
+    class ConvolutionPresets(Enum):
+        ECHO_FART = "fart-with-echo-and-reverb.mp3"
+
     @staticmethod
     def apply_pass_filter(audio_sample: AudioSample, cutoff_freq, filter_type: PassFilters) -> AudioSample:
         sos = signal.butter(
@@ -22,3 +25,14 @@ class AudioFilter:
         )
         filtered_data = signal.sosfilt(sos, audio_sample.samples).astype(np.float32)
         return AudioSample(filtered_data, audio_sample.sample_rate, volume=1)
+
+    @staticmethod
+    def apply_convolution(audio_sample: AudioSample, convolution_filter: ConvolutionPresets) -> AudioSample:
+        convolution_audio_sample = AudioSample.from_file(
+            convolution_filter.value,
+            sample_rate=audio_sample.sample_rate,
+            max_duration=audio_sample.duration,
+            volume=1,
+        )
+        convoluted_sample = signal.fftconvolve(audio_sample.samples, convolution_audio_sample.samples, mode="same")
+        return AudioSample(convoluted_sample, audio_sample.sample_rate, volume=1)
