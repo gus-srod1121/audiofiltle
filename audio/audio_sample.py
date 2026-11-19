@@ -36,7 +36,7 @@ class AudioSample:
         clone = AudioSample(
             samples = self.samples.copy(),
             sample_rate=self.sample_rate,
-            volume=self.volume,
+            volume=1,
         )
         return clone
 

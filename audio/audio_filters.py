@@ -11,6 +11,7 @@ class AudioFilter:
         LOW_PASS = "low"
         HIGH_PASS = "high"
 
+    @staticmethod
     def apply_pass_filter(audio_sample: AudioSample, cutoff_freq, filter_type: PassFilters) -> AudioSample:
         sos = signal.butter(
             N=AudioFilter.PASS_FILTER_ORDER,
@@ -19,5 +20,5 @@ class AudioFilter:
             btype=filter_type.value,
             output="sos",
         )
-        filtered_data = signal.sosfilt(sos, audio_sample.samples)
-        return AudioSample(filtered_data, audio_sample.sample_rate, volume=audio_sample.volume)
+        filtered_data = signal.sosfilt(sos, audio_sample.samples).astype(np.float32)
+        return AudioSample(filtered_data, audio_sample.sample_rate, volume=1)
