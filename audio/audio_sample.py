@@ -1,5 +1,6 @@
 import numpy as np
 import miniaudio
+import sounddevice as sd
 
 
 class AudioSample:
@@ -37,3 +38,6 @@ class AudioSample:
             volume=self.volume,
         )
         return clone
+
+    def play(self):
+        sd.play(self.samples, samplerate=self.sample_rate, blocking=True)
