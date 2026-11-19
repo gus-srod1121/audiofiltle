@@ -1,7 +1,7 @@
 from enum import Enum, auto
 import numpy as np
 import scipy.signal as signal
-from audio_sample import AudioSample
+from .audio_sample import AudioSample
 
 
 class AudioFilter:
