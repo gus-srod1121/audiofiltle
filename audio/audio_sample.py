@@ -4,9 +4,9 @@ import sounddevice as sd
 
 
 class AudioSample:
-    SAMPLE_RATE = 48_000
+    DEFAULT_SAMPLE_RATE = 48_000
 
-    def __init__(self, samples: np.ndarray | None =None, sample_rate=SAMPLE_RATE, volume=0.5):
+    def __init__(self, samples: np.ndarray | None =None, sample_rate=DEFAULT_SAMPLE_RATE, volume=0.5):
         """Creates a new AudioSample object."""
         self.sample_rate = sample_rate
         self.volume = volume
@@ -16,12 +16,12 @@ class AudioSample:
             self.samples = np.array([], dtype=np.float32)
 
     @classmethod
-    def from_file(cls, filepath, max_duration, volume, sample_rate = SAMPLE_RATE):
+    def from_file(cls, filepath, max_duration, volume, sample_rate = DEFAULT_SAMPLE_RATE):
         """Creates an AudioSample object from a file."""
         decoded_audio = miniaudio.decode_file(
             filename=filepath,
             output_format=miniaudio.SampleFormat.FLOAT32,
-            sample_rate=cls.SAMPLE_RATE,
+            sample_rate=sample_rate,
             nchannels=1,
         )
         samples = np.frombuffer(decoded_audio.samples, dtype=np.float32)
