@@ -19,7 +19,7 @@ class AudioSample:
         self.duration = len(self.samples) / self.sample_rate if self.sample_rate > 0 else 0.0
 
     @classmethod
-    def from_file(cls, filepath, max_duration, volume, sample_rate = DEFAULT_SAMPLE_RATE):
+    def from_file(cls, filepath, max_duration, volume, sample_rate = DEFAULT_SAMPLE_RATE, offset: float = 0.0):
         """Creates an AudioSample object from a file."""
         decoded_audio = miniaudio.decode_file(
             filename=filepath,
@@ -28,9 +28,10 @@ class AudioSample:
             nchannels=1,
         )
         samples = np.frombuffer(decoded_audio.samples, dtype=np.float32)
-        max_samples = int(sample_rate * max_duration)
+        start_sample = int(sample_rate * offset)
+        end_sample = int(sample_rate * max_duration) + start_sample
         return cls(
-            samples[:max_samples],
+            samples[start_sample:end_sample],
             volume=volume,
             sample_rate=sample_rate,
         )
