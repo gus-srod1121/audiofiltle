@@ -6,14 +6,17 @@ import sounddevice as sd
 class AudioSample:
     DEFAULT_SAMPLE_RATE = 48_000
 
-    def __init__(self, samples: np.ndarray | None =None, sample_rate=DEFAULT_SAMPLE_RATE, volume=0.5):
+    def __init__(self, samples: np.ndarray | None = None, sample_rate=DEFAULT_SAMPLE_RATE, volume=0.5):
         """Creates a new AudioSample object."""
         self.sample_rate = sample_rate
         self.volume = volume
+
         if samples is not None and len(samples) > 0:
             self.samples = samples * volume
         else:
             self.samples = np.array([], dtype=np.float32)
+
+        self.duration = len(self.samples) / self.sample_rate if self.sample_rate > 0 else 0.0
 
     @classmethod
     def from_file(cls, filepath, max_duration, volume, sample_rate = DEFAULT_SAMPLE_RATE):
