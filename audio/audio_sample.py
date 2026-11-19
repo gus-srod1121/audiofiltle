@@ -18,8 +18,16 @@ class AudioSample:
 
         self.duration = len(self.samples) / self.sample_rate if self.sample_rate > 0 else 0.0
 
+    def normalize(self):
+        sample_min = min(self.samples)
+        sample_max = max(self.samples)
+        sample_range = sample_max - sample_min
+
+        normalambda = lambda x: (x - sample_min) / sample_range * 2 - 1
+        self.samples = np.fromiter(map(normalambda, self.samples), dtype=np.float32)
+
     @classmethod
-    def from_file(cls, filepath, max_duration, volume, sample_rate = DEFAULT_SAMPLE_RATE, offset: float = 0.0):
+    def from_file(cls, filepath, max_duration, volume=1, sample_rate=DEFAULT_SAMPLE_RATE, offset: float = 0.0):
         """Creates an AudioSample object from a file."""
         decoded_audio = miniaudio.decode_file(
             filename=filepath,
@@ -38,7 +46,7 @@ class AudioSample:
 
     def copy(self):
         clone = AudioSample(
-            samples = self.samples.copy(),
+            samples=self.samples.copy(),
             sample_rate=self.sample_rate,
             volume=1,
         )
