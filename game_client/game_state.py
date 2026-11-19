@@ -52,3 +52,11 @@ class GameState:
     def set_scene(self, scene: game_client.scene.Scene):
         if scene is not None:
             self.scene = scene
+            self.scene.enter(self)
+
+    def switch_scene(self, scene: game_client.scene.Scene):
+        self.scene.exit(self)
+        self.ui_manager.get_root_container().clear()
+        self.set_scene(scene)
+
+

@@ -7,6 +7,12 @@ class Scene:
     def __init__(self, state: game_state.GameState):
         pass
 
+    def enter(self, state: game_state.GameState):
+        pass
+
+    def exit(self, state: game_state.GameState):
+        pass
+
     def input(self, state: game_state.GameState):
         pass
 

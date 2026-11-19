@@ -12,7 +12,7 @@ from game_client import game_state
 
 
 class GameManager:
-    def __init__(self, ):
+    def __init__(self):
 
         self.state = None
 
@@ -32,7 +32,7 @@ class GameManager:
 
     def run(self, initial_scene: type[Scene] = SCENES.MAIN_MENU):
         # Choose Scene
-        self.state.set_scene(initial_scene(self.state))
+        self.state.switch_scene(initial_scene(self.state))
 
         # Clock
         clock = pygame.time.Clock()
