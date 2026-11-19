@@ -1,8 +1,39 @@
 import numpy as np
-import sounddevice as sd
-import scipy.io as io
+import miniaudio
+
 
 class AudioSample:
     SAMPLE_RATE = 48_000
 
-    
+    def __init__(self, samples: np.ndarray | None =None, sample_rate=SAMPLE_RATE, volume=0.5):
+        """Creates a new AudioSample object."""
+        self.sample_rate = sample_rate
+        self.volume = volume
+        if samples is not None and len(samples) > 0:
+            self.samples = samples * volume
+        else:
+            self.samples = np.array([], dtype=np.float32)
+
+    @classmethod
+    def from_file(cls, filepath, max_duration, volume):
+        """Creates an AudioSample object from a file."""
+        decoded_audio = miniaudio.decode_file(
+            filename=filepath,
+            output_format=miniaudio.SampleFormat.FLOAT32,
+            sample_rate=cls.SAMPLE_RATE,
+            nchannels=1,
+        )
+        samples = np.frombuffer(decoded_audio.samples, dtype=np.float32)
+        max_samples = int(cls.SAMPLE_RATE * max_duration)
+        return cls(
+            samples[:max_samples],
+            volume=volume,
+        )
+
+    def copy(self):
+        clone = AudioSample(
+            samples = self.samples.copy(),
+            sample_rate=self.sample_rate,
+            volume=self.volume,
+        )
+        return clone
