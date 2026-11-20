@@ -3,6 +3,9 @@ from game_client.game_manager import GameManager
 from game_client.scenes import SCENES
 
 from test_client import Client as TestClient
+from audio import AudioSample
+from audio import AudioFilter
+from assets import Assets
 
 
 def main():
