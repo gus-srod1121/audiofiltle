@@ -8,11 +8,11 @@ from assets import Assets
 class AudioFilter:
     PASS_FILTER_ORDER = 5
 
-    class PassFilters(Enum):
+    class PassFilters(str, Enum):
         LOW_PASS = "low"
         HIGH_PASS = "high"
 
-    class ConvolutionPresets(Enum):
+    class ConvolutionPresets(str, Enum):
         ECHO_FART = Assets.Convolution.FART_REVERB_NOISE
         LEGO_YODA_DEATH = Assets.Convolution.LEGO_YODA_DEATH
         FADING_SCREAM = Assets.Convolution.FADING_SCREAM
@@ -20,11 +20,13 @@ class AudioFilter:
 
     @staticmethod
     def apply_pass_filter(audio_sample: AudioSample, cutoff_freq, filter_type: PassFilters) -> AudioSample:
+        if (cutoff_freq <= 0):
+            raise ValueError("Cutoff frequency must be greater than 0")
         sos = signal.butter(
             N=AudioFilter.PASS_FILTER_ORDER,
             Wn=cutoff_freq,
             fs=audio_sample.sample_rate,
-            btype=filter_type.value,
+            btype=filter_type,
             output="sos",
         )
         filtered_data = signal.sosfilt(sos, audio_sample.samples).astype(np.float32)
@@ -33,7 +35,7 @@ class AudioFilter:
     @staticmethod
     def apply_convolution(audio_sample: AudioSample, convolution_filter: ConvolutionPresets) -> AudioSample:
         convolution_audio_sample = AudioSample.from_file(
-            convolution_filter.value,
+            convolution_filter,
             sample_rate=audio_sample.sample_rate,
             max_duration=audio_sample.duration,
             volume=1,
