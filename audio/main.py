@@ -71,28 +71,28 @@ def main():
 
     # LOW PASS
     print("\nApplying low-pass filter")
-    lpf_sound = AudioFilter.apply_pass_filter(original_sound, f_c, AudioFilter.PassFilters.LOW_PASS)
+    lpf_sound = AudioFilter.apply_pass_filter(original_sound, f_c, AudioFilter.PassFilter.LOW_PASS)
 
     print("Playing low-pass version of clip")
     lpf_sound.play()
 
     # HIGH PASS
     print("\nApplying high-pass filter")
-    hpf_sound = AudioFilter.apply_pass_filter(original_sound, f_c, AudioFilter.PassFilters.HIGH_PASS)
+    hpf_sound = AudioFilter.apply_pass_filter(original_sound, f_c, AudioFilter.PassFilter.HIGH_PASS)
 
     print("Playing high-pass version of clip")
     hpf_sound.play()
 
     # FART CONVOLUTION
     print("\n\n\nCONVOLUTE WITH FART")
-    fart_sfx = AudioSample.from_file(AudioFilter.ConvolutionPresets.ECHO_FART,
+    fart_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.ECHO_FART,
                                      max_duration=original_sound.duration)
     print("\nPlaying fart noise")
     fart_sfx.play()
     print("Playing original clip")
     original_sound.play()
 
-    fart_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPresets.ECHO_FART)
+    fart_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.ECHO_FART)
     fart_conv_sound.normalize()
     print("\nPlaying fart convolution")
     fart_conv_sound.play()
@@ -100,28 +100,28 @@ def main():
 
     # YODA CONVOLUTION
     print("\n\n\nCONVOLUTE WITH YODA")
-    yoda_sfx = AudioSample.from_file(AudioFilter.ConvolutionPresets.LEGO_YODA_DEATH,
+    yoda_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.LEGO_YODA_DEATH,
                                      max_duration=original_sound.duration)
     print("\nPlaying lego yoda death noise")
     yoda_sfx.play()
     print("Playing original clip")
     original_sound.play()
 
-    yoda_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPresets.LEGO_YODA_DEATH)
+    yoda_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.LEGO_YODA_DEATH)
     yoda_conv_sound.normalize()
     print("\nPlaying yoda convolution")
     yoda_conv_sound.play()
     time.sleep(1)
 
     print("\n\n\nCONVOLUTE WITH SCREAM")
-    scream_sfx = AudioSample.from_file(AudioFilter.ConvolutionPresets.FADING_SCREAM,
+    scream_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.FADING_SCREAM,
                                        max_duration=original_sound.duration)
     print("\nPlaying scream noise")
     scream_sfx.play()
     print("Playing original sound clip")
     original_sound.play()
 
-    scream_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPresets.FADING_SCREAM)
+    scream_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.FADING_SCREAM)
     scream_conv_sound.normalize()
     print("\nPlaying scream convolution")
     scream_conv_sound.play()
