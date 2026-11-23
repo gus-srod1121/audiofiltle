@@ -17,13 +17,6 @@ class NullScene(Scene):
 
     def enter(self, state: game_state.GameState):
         # UI
-        center_anchors = {"center": "center"}
-        # pygame_gui.elements.UILabel(
-        #     relative_rect=pygame.Rect(0, -20, game_client.GAME_WINDOW_WIDTH, 100),
-        #     text="Page Not Found",
-        #     manager=state.ui_manager,
-        #     anchors=center_anchors
-        # )
         main_rect = pygame.Rect(0, 0, 140, 40)
         main_rect.center = state.game_window_surface.get_rect().center
         main_rect.top -= 100
