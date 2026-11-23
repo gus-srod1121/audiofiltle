@@ -5,6 +5,7 @@ import pygame.display
 import pygame_gui
 
 import game_client.scene
+from game_engine import GameEngine
 
 
 class ProcessState(Enum):
@@ -39,6 +40,9 @@ class GameState:
 
         # UI Manager
         self.ui_manager = pygame_gui.UIManager(game_client.GAME_WINDOW_SIZE)
+
+        # AudioFiltl Engine
+        self.engine = GameEngine()
 
         # Clock
         self.delta_t = 0

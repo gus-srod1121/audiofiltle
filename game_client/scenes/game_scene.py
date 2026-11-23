@@ -1,6 +1,7 @@
 import pygame
 
 import game_client
+from game_client import game_state
 from game_client.game_state import GameState
 from game_client.scene import Scene
 
@@ -12,6 +13,9 @@ class GameScene(Scene):
         super().__init__(state)
         self.background = pygame.Surface(game_client.GAME_WINDOW_SIZE)
         self.background.fill(pygame.Color(GameScene.BG_COLOUR))
+
+    def enter(self, state: game_state.GameState):
+        state.engine.reset_game()
 
     def process(self, state: GameState):
         super().process(state)
