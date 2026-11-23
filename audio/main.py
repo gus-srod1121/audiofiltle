@@ -38,7 +38,7 @@ def main():
             "(1) DYNAMIND - 9LANA\n"
             "(2) LA CUMBIA DE LOS VAQUEROS - BUKANO\n"
             "(3) CANCEL\n\n"
-            "Your choice: "
+            "Your choice:"
         )
         if promptConfirm(f"\nYou chose ({choice}). Are you sure?"):
             match choice:

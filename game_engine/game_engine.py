@@ -18,9 +18,10 @@ class GameEngine:
 
     @staticmethod
     def get_original_sound_options():
-
+        pass
 
     def start_game(self):
         self.is_running = True
 
     def generate_random_game_audio(self):
+        pass
