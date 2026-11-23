@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from test_client import Client as TestClient
+from test_client import TestClient as TestClient
 from audio import AudioSample
 from audio import AudioFilter
 from assets import Assets

@@ -1,7 +1,8 @@
 from game_engine import GameEngine
 from audio import AudioSample
 
-class Client:
+class TestClient:
+    """This is a client only used for testing the game engine. It will not be used in the project."""
     def __init__(self, game_engine=GameEngine()):
         self.engine = game_engine
 
