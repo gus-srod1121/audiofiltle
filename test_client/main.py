@@ -1,7 +1,7 @@
-from test_client import TestClient as Clientt
+from test_client import TestClient as Client
 
 def main():
-    client = Clientt()
+    client = Client()
     client.run_game()
 
 if __name__ == "__main__":
