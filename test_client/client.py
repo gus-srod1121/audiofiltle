@@ -1,4 +1,5 @@
 from game_engine import GameEngine
+from audio import AudioSample
 
 class Client:
     def __init__(self, game_engine=GameEngine()):
@@ -30,7 +31,11 @@ class Client:
                     return
 
             print(f"{game.attempts_left} attempts remaining.")
-            guess_freq = self.promptNumInput("Enter a frequency:")
+            guess_freq = self.promptNumInput("Enter a frequency (or 0 for playback):")
+
+            if (guess_freq == 0):
+                AudioSample(game.target_freq).play()
+                continue
 
             result = game.guess(guess_freq)
             status = result["status"]
@@ -48,10 +53,10 @@ class Client:
     def promptConfirm(self, prompt: str):
         while True:
             choice = input(prompt + " (Y/N) ").strip().upper()
-            if choice[0] == 'Y':
-                return True
-            elif choice[0] == 'N':
+            if len(choice) < 1 or choice[0] == 'N':
                 return False
+            elif choice[0] == 'Y':
+                return True
 
             print("You must answer with Y or N\n")
 
