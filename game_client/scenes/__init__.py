@@ -6,5 +6,5 @@ class SCENES:
     PAGE_NOT_FOUND = NullScene
 
     MAIN_MENU = MainMenuScene
-    GAME_SCENE_PLAYING = PAGE_NOT_FOUND
+    GAME_SCENE_PLAYING = GameScene
 

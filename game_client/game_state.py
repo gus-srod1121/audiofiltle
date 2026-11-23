@@ -1,10 +1,11 @@
 from enum import Enum, auto
+from pathlib import Path
 from typing import Any
 
 import pygame.display
-import pygame_gui
 
 import game_client.scene
+from game_client.ui_manager import UIManager
 from game_engine import GameEngine
 
 
@@ -39,7 +40,8 @@ class GameState:
         self.game_window_surface: pygame.Surface
 
         # UI Manager
-        self.ui_manager = pygame_gui.UIManager(game_client.GAME_WINDOW_SIZE)
+        UI_MAIN = Path(__file__).parent / "themes.json"
+        self.ui_manager = UIManager(game_client.GAME_WINDOW_SIZE)
 
         # AudioFiltl Engine
         self.engine = GameEngine()
