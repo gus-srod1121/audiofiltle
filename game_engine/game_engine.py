@@ -1,4 +1,4 @@
-from game_guess_components import GameGuessComponents
+from .game_guess_components import GameGuessComponents
 
 import random
 from enum import Enum
@@ -15,7 +15,7 @@ class GameEngine:
     MAX_ATTEMPTS = 2
     CLIP_DURATION = 5.0
 
-    RAND_CUTOFF_FREQ_RANGE = [110, 12_000]
+    RAND_CUTOFF_FREQ_RANGE = [220, 4_000]
     CUTOFF_FREQ_STEP = 110
 
     def __init__(self):
