@@ -137,10 +137,16 @@ class GameEngine:
         sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
         pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
 
-        target_freq = self.target_audio_components.cutoff_frequency
-        min_allowed_fc = target_freq * 0.5
-        max_allowed_fc = target_freq * 2.0
-        cutoff_frequency_match = min_allowed_fc <= guess.cutoff_frequency <= max_allowed_fc if self.target_audio_components.cutoff_frequency is not None else True
+        if self.target_audio_components.cutoff_frequency is not None:
+            if guess.cutoff_frequency is not None:
+                target_freq = self.target_audio_components.cutoff_frequency
+                min_allowed_fc = target_freq * 0.5
+                max_allowed_fc = target_freq * 2.0
+                cutoff_frequency_match = min_allowed_fc <= guess.cutoff_frequency <= max_allowed_fc
+            else:
+                cutoff_frequency_match = False
+        else:
+            cutoff_frequency_match = True
 
         convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
 
