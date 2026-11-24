@@ -7,9 +7,9 @@ class TestClient:
         self.game = game_engine
 
     def run_game(self):
-        game = self.game
-        game.start_game()
-        # Nuked
+        # game = self.game
+        # game.start_game()
+        pass
 
     @staticmethod
     def prompt_confirm(prompt: str):

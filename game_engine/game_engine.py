@@ -3,7 +3,7 @@ from game_guess_components import GameGuessComponents
 import random
 from enum import Enum
 from assets import Assets
-from audio import AudioFilter
+from audio import AudioSample, AudioFilter
 
 
 class GameEngine:
@@ -62,6 +62,27 @@ class GameEngine:
             convolution_sound=random_convolution_choice
         )
         return self.target_audio
+
+    def build_audio_target_sample(self, components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0) -> AudioSample:
+        try:
+            sample = AudioSample.from_file(
+                filepath=components.original_sound,
+                max_duration=duration,
+                volume = 0.5,
+                offset = offset,
+            )
+        except FileNotFoundError:
+            print(f"File not found: {components.original_sound}")
+            raise FileNotFoundError(f"File not found: {components.original_sound}")
+        except RuntimeError:
+            print(f"Error processing file audio sample: {components.original_sound}")
+            raise RuntimeError(f"Error processing file: {components.original_sound}")
+
+        if components.convolution_sound is not None:
+            AudioFilter.apply_convolution(
+                sample,
+                convolution_filter=components.convolution_sound,
+            )
 
 class GameStatus(Enum):
     IN_PROGRESS = 0

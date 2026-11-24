@@ -1,4 +1,4 @@
-from enum import Enum, auto
+from enum import StrEnum, auto
 import numpy as np
 import scipy.signal as signal
 from .audio_sample import AudioSample
@@ -8,11 +8,11 @@ from assets import Assets
 class AudioFilter:
     PASS_FILTER_ORDER = 5
 
-    class PassFilter(str, Enum):
+    class PassFilter(StrEnum):
         LOW_PASS = "low"
         HIGH_PASS = "high"
 
-    class ConvolutionPreset(str, Enum):
+    class ConvolutionPreset(StrEnum):
         ECHO_FART = Assets.Convolution.FART_REVERB_NOISE
         LEGO_YODA_DEATH = Assets.Convolution.LEGO_YODA_DEATH
         FADING_SCREAM = Assets.Convolution.FADING_SCREAM
@@ -41,4 +41,4 @@ class AudioFilter:
             volume=1,
         )
         convoluted_sample = signal.fftconvolve(audio_sample.samples, convolution_audio_sample.samples, mode="same")
-        return AudioSample(convoluted_sample, audio_sample.sample_rate, volume=1)
+        return AudioSample(convoluted_sample, audio_sample.sample_rate, volume=1).normalize()

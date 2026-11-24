@@ -1,6 +1,3 @@
-from pathlib import Path
-
-from test_client import TestClient as TestClient
 from audio import AudioSample
 from audio import AudioFilter
 from assets import Assets
@@ -93,10 +90,9 @@ def main():
     original_sound.play()
 
     fart_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.ECHO_FART)
-    fart_conv_sound.normalize()
     print("\nPlaying fart convolution")
     fart_conv_sound.play()
-    time.sleep(1)
+
 
     # YODA CONVOLUTION
     print("\n\n\nCONVOLUTE WITH YODA")
@@ -108,10 +104,9 @@ def main():
     original_sound.play()
 
     yoda_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.LEGO_YODA_DEATH)
-    yoda_conv_sound.normalize()
     print("\nPlaying yoda convolution")
     yoda_conv_sound.play()
-    time.sleep(1)
+
 
     print("\n\n\nCONVOLUTE WITH SCREAM")
     scream_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.FADING_SCREAM,
@@ -122,10 +117,9 @@ def main():
     original_sound.play()
 
     scream_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.FADING_SCREAM)
-    scream_conv_sound.normalize()
     print("\nPlaying scream convolution")
     scream_conv_sound.play()
-    time.sleep(1)
+
 
 
 if __name__ == "__main__":
