@@ -29,16 +29,21 @@ class GameEngine:
         return list(Assets.OriginalSounds)
 
     @staticmethod
+    def get_pass_filter_options():
+        """Gets a list of all possible pass filters."""
+        return [None, *list(AudioFilter.PassFilter)]
+
+    @staticmethod
     def get_convolution_options():
         """Gets a list of all possible convolution options."""
-        return list(Assets.Convolution)
+        return [None, *list(Assets.Convolution)]
 
     def start_game(self):
         self.is_running = True
 
     def generate_random_target_game_audio(self):
         random_sound_choice = random.choice(self.get_original_sound_options())
-        random_pass_filter = random.choice(list(AudioFilter.PassFilter))
+        random_pass_filter = random.choice(self.get_pass_filter_options())
         random_cutoff_frequency = random.randrange(self.RAND_CUTOFF_FREQ_RANGE[0], self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP, self.CUTOFF_FREQ_STEP)
         random_convolution_choice = random.choice(self.get_convolution_options())
 
