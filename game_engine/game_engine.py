@@ -1,6 +1,7 @@
-import random
 from game_guess_components import GameGuessComponents
 
+import random
+from enum import Enum
 from assets import Assets
 from audio import AudioFilter
 
@@ -12,14 +13,12 @@ class GameEngine:
     RAND_CUTOFF_FREQ_RANGE = [110, 12_000]
     CUTOFF_FREQ_STEP = 110
 
-
-
     def __init__(self):
-        self.is_running = True
+        self.is_running = False
+        self.status = "N/A"
+
         self.attempts_left = 0
         self.won = False
-        self.status = "N/A"
-        # Nuked the rest
 
         self.target_audio = GameGuessComponents(None, None, None, None)
 
@@ -40,11 +39,31 @@ class GameEngine:
 
     def start_game(self):
         self.is_running = True
+        self.attempts_left = self.MAX_ATTEMPTS
+        self.won = False
+        self.status = GameStatus.IN_PROGRESS
+
+        self.generate_random_target_game_audio()
 
     def generate_random_target_game_audio(self):
         random_sound_choice = random.choice(self.get_original_sound_options())
         random_pass_filter = random.choice(self.get_pass_filter_options())
-        random_cutoff_frequency = random.randrange(self.RAND_CUTOFF_FREQ_RANGE[0], self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP, self.CUTOFF_FREQ_STEP)
+        random_cutoff_frequency = random.randrange(
+            self.RAND_CUTOFF_FREQ_RANGE[0],
+            self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
+            self.CUTOFF_FREQ_STEP
+        )
         random_convolution_choice = random.choice(self.get_convolution_options())
 
-        self.target_audio = GameGuessComponents(random_sound_choice, random_pass_filter, random_cutoff_frequency, random_convolution_choice)
+        self.target_audio = GameGuessComponents(
+            original_sound=random_sound_choice,
+            pass_filter_type=random_pass_filter,
+            cutoff_frequency=random_cutoff_frequency,
+            convolution_sound=random_convolution_choice
+        )
+        return self.target_audio
+
+class GameStatus(Enum):
+    IN_PROGRESS = 0
+    WON = 1
+    LOST = 2
