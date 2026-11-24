@@ -87,14 +87,14 @@ class GameEngine:
             raise RuntimeError(f"Error processing file: {components.original_sound_path}")
 
         if components.pass_filter_type is not None:
-            AudioFilter.apply_pass_filter(
+            sample = AudioFilter.apply_pass_filter(
                 sample,
                 components.pass_filter_type,
                 components.cutoff_frequency,
             )
 
         if components.convolution_sound_path is not None:
-            AudioFilter.apply_convolution(
+            sample = AudioFilter.apply_convolution(
                 sample,
                 convolution_filter=components.convolution_sound_path,
             )
