@@ -19,13 +19,14 @@ class GameEngine:
     CUTOFF_FREQ_STEP = 110
 
     def __init__(self):
+        self.target_audio_sample = None
         self.is_running = False
         self.status = "N/A"
 
         self.attempts_left = 0
         self.won = False
 
-        self.target_audio = GameGuessComponents()
+        self.target_audio_components = GameGuessComponents()
 
     # region Getters
     @staticmethod
@@ -54,15 +55,23 @@ class GameEngine:
         )
         random_convolution_choice = random.choice(self.get_convolution_options())
 
-        self.target_audio = GameGuessComponents(
+        self.target_audio_components = GameGuessComponents(
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
             convolution_sound_path=random_convolution_choice
         )
-        return self.target_audio
+        return self.target_audio_components
 
-    def build_audio_target_sample(self, components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0) -> AudioSample:
+    def play_target_audio(self):
+        if self.target_audio_sample is not None:
+            self.target_audio_sample.play()
+        else:
+            self.target_audio_sample = self.build_audio_sample(self.target_audio_components)
+            self.play_target_audio()
+
+    @staticmethod
+    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0) -> AudioSample:
         try:
             sample = AudioSample.from_file(
                 filepath=components.original_sound_path,
@@ -90,6 +99,13 @@ class GameEngine:
                 convolution_filter=components.convolution_sound_path,
             )
 
+        return sample
+
+    @staticmethod
+    def play_audio_sample(sample: AudioSample):
+        if sample is not None:
+            sample.play()
+
     def start_game(self):
         self.is_running = True
         self.attempts_left = self.MAX_ATTEMPTS
@@ -97,3 +113,56 @@ class GameEngine:
         self.status = GameStatus.IN_PROGRESS
 
         self.generate_random_target_game_audio()
+        self.target_audio_sample = self.build_audio_sample(self.target_audio_components)
+
+    def stop_game(self):
+        self.is_running = False
+        if self.status == GameStatus.IN_PROGRESS:
+            self.status = GameStatus.WON if self.won else GameStatus.LOST
+
+    def reset_game(self):
+        self.stop_game()
+        self.start_game()
+
+    def submit_guess(self, guess: GameGuessComponents):
+        if not self.is_running:
+            raise RuntimeError("Game is not running")
+
+        self.attempts_left -= 1
+
+        target_freq = self.target_audio_components.cutoff_frequency
+        min_allowed_fc = target_freq * 0.5
+        max_allowed_fc = target_freq * 2.0
+
+        sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
+        pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
+        cutoff_frequency_match = min_allowed_fc <= guess.cutoff_frequency <= max_allowed_fc if self.target_audio_components.pass_filter_type is not None else True
+        convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
+
+        all_match = (
+                sound_match
+                and pass_filter_match
+                and cutoff_frequency_match
+                and convolution_match
+        )
+
+        if all_match:
+            self.won = True
+            self.status = GameStatus.WON
+            self.stop_game()
+        elif self.attempts_left < 1:
+            self.status = GameStatus.LOST
+            self.stop_game()
+
+        return {
+            "status": self.status,
+            "won": self.won,
+            "attempts_left": self.attempts_left,
+            "checks": {
+                "original_sound_path": sound_match,
+                "pass_filter_type": pass_filter_match,
+                "cutoff_frequency": cutoff_frequency_match,
+                "convolution_sound_path": convolution_match
+            },
+            "target": self.target_audio_components
+        }
