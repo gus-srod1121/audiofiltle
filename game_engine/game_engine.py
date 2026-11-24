@@ -48,11 +48,15 @@ class GameEngine:
     def generate_random_target_game_audio(self):
         random_sound_choice = random.choice(self.get_original_sound_options())
         random_pass_filter = random.choice(self.get_pass_filter_options())
-        random_cutoff_frequency = random.randrange(
-            self.RAND_CUTOFF_FREQ_RANGE[0],
-            self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
-            self.CUTOFF_FREQ_STEP
-        )
+        if random_pass_filter is not None:
+            random_cutoff_frequency = random.randrange(
+                self.RAND_CUTOFF_FREQ_RANGE[0],
+                self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
+                self.CUTOFF_FREQ_STEP
+            )
+        else:
+            random_cutoff_frequency = None
+
         random_convolution_choice = random.choice(self.get_convolution_options())
 
         self.target_audio_components = GameGuessComponents(
@@ -130,13 +134,14 @@ class GameEngine:
 
         self.attempts_left -= 1
 
+        sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
+        pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
+
         target_freq = self.target_audio_components.cutoff_frequency
         min_allowed_fc = target_freq * 0.5
         max_allowed_fc = target_freq * 2.0
+        cutoff_frequency_match = min_allowed_fc <= guess.cutoff_frequency <= max_allowed_fc if self.target_audio_components.cutoff_frequency is not None else True
 
-        sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
-        pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
-        cutoff_frequency_match = min_allowed_fc <= guess.cutoff_frequency <= max_allowed_fc if self.target_audio_components.pass_filter_type is not None else True
         convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
 
         all_match = (
