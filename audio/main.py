@@ -1,5 +1,4 @@
-from audio import AudioSample
-from audio import AudioFilter
+from audio import AudioSample, AudioFilter
 from assets import Assets
 import time
 
