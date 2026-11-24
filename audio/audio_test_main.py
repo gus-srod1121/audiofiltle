@@ -1,85 +1,124 @@
-"""Manual test for AudioFilter.add_noise, AudioFilter.change_pitch and frequency_domain_surface.
-
-Run directly, or from the project root:  python -m audio.audio_test_main
-"""
-import sys
-from pathlib import Path
-
-# Make the project root importable when this file is run directly instead of with -m.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-import numpy as np
-import pygame
-import sounddevice as sd
-
+from audio import AudioSample, AudioFilter
 from assets import Assets
-from audio import AudioFilter
-from audio import AudioSample
-from graph import frequency_domain_surface
+import time
 
-TEST_DURATION = 5.0
-PLAY_AUDIO = True
+DEFAULT_DEMO_SOUND = Assets.OriginalSounds.DYNAMIND
+
+
+def promptConfirm(prompt: str):
+    while True:
+        choice = input(prompt + " (Y/N) ").strip().upper()
+        if len(choice) < 1 or choice[0] == 'N':
+            return False
+        elif choice[0] == 'Y':
+            return True
+
+        print("You must answer with Y or N\n")
+
+
+def prompt_num_input(prompt: str):
+    while True:
+        answer = input(prompt + " ")
+        try:
+            return int(answer)
+        except ValueError:
+            print("Answer must be a whole number")
 
 
 def main():
-    original = AudioSample.from_file(Assets.OriginalSounds.DYNAMIND, max_duration=TEST_DURATION, volume=1)
+    # READ SONG
+    demo_sound = DEFAULT_DEMO_SOUND
+    while True:
+        choice = prompt_num_input(
+            "Choose an original sound:\n"
+            "(1) DYNAMIND - 9LANA\n"
+            "(2) LA CUMBIA DE LOS VAQUEROS - BUKANO\n"
+            "(3) CANCEL\n\n"
+            "Your choice:"
+        )
+        if promptConfirm(f"\nYou chose ({choice}). Are you sure?"):
+            match choice:
+                case 1:
+                    demo_sound = Assets.OriginalSounds.DYNAMIND
+                case 2:
+                    demo_sound = Assets.OriginalSounds.LA_CUMBIA_DE_LOS_VAQUEROS
+                case 3:
+                    return
+            break
 
-    white_noise = AudioFilter.add_noise(original, noise_level=0.3, noise_type=AudioFilter.NoiseTypes.WHITE)
-    pink_noise = AudioFilter.add_noise(original, noise_level=0.3, noise_type=AudioFilter.NoiseTypes.PINK)
-    pitch_up = AudioFilter.change_pitch(original, semitones=5)
-    pitch_down = AudioFilter.change_pitch(original, semitones=-5)
+    print("\nReading original_sound file")
 
-    # Sanity checks.
-    assert len(white_noise.samples) == len(original.samples)
-    assert not np.allclose(white_noise.samples, original.samples)
-    assert len(pitch_up.samples) == len(original.samples)
-    assert len(pitch_down.samples) == len(original.samples)
-    print("Sanity checks passed.")
+    sound_offset = prompt_num_input("Enter sound offset (be reasonable): ")
 
-    results = [
-        ("Original", original),
-        ("White noise", white_noise),
-        ("Pink noise", pink_noise),
-        ("Pitch +5", pitch_up),
-        ("Pitch -5", pitch_down),
-    ]
+    original_sound = AudioSample.from_file(
+        filepath=demo_sound,
+        max_duration=4,
+        volume=0.5,
+        sample_rate=48000,
+        offset=sound_offset
+    )
+    print("\nPlaying original clip")
+    original_sound.play()
 
-    # Only init what is needed; pygame.init() also starts pygame's mixer, which can grab the audio device.
-    pygame.display.init()
-    pygame.font.init()
-    plot_size = (600, 300)
-    columns = 2
-    rows = (len(results) + columns - 1) // columns
-    title_height = 22
-    screen = pygame.display.set_mode((plot_size[0] * columns, (plot_size[1] + title_height) * rows))
-    pygame.display.set_caption("Audio filter test - click a plot to play it")
-    font = pygame.font.Font(None, 24)
+    f_c = prompt_num_input("\nEnter cutoff frequency: ")
+    if f_c > 5000 or f_c <= 0:
+        print("Cutoff frequency must be between (0, 500], defaulting to 880 (A5)")
+        f_c = 880
 
-    surfaces = [frequency_domain_surface(sample, size=plot_size, max_freq=8000) for _, sample in results]
+    # LOW PASS
+    print("\nApplying low-pass filter")
+    lpf_sound = AudioFilter.apply_pass_filter(original_sound, AudioFilter.PassFilter.LOW_PASS, f_c)
 
-    screen.fill((0, 0, 0))
-    for i, ((name, _), surface) in enumerate(zip(results, surfaces)):
-        x = (i % columns) * plot_size[0]
-        y = (i // columns) * (plot_size[1] + title_height)
-        screen.blit(font.render(name, True, (255, 255, 255)), (x + 8, y + 3))
-        screen.blit(surface, (x, y + title_height))
-    pygame.display.flip()
+    print("Playing low-pass version of clip")
+    lpf_sound.play()
 
-    running = True
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-            elif event.type == pygame.MOUSEBUTTONDOWN and PLAY_AUDIO:
-                col = event.pos[0] // plot_size[0]
-                row = event.pos[1] // (plot_size[1] + title_height)
-                index = row * columns + col
-                if index < len(results):
-                    print(f"Playing: {results[index][0]}")
-                    sd.stop()
-                    results[index][1].play(blocking=False)
-    sd.stop()
-    pygame.quit()
+    # HIGH PASS
+    print("\nApplying high-pass filter")
+    hpf_sound = AudioFilter.apply_pass_filter(original_sound, AudioFilter.PassFilter.HIGH_PASS, f_c)
+
+    print("Playing high-pass version of clip")
+    hpf_sound.play()
+
+    # FART CONVOLUTION
+    print("\n\n\nCONVOLUTE WITH FART")
+    fart_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.ECHO_FART,
+                                     max_duration=original_sound.duration)
+    print("\nPlaying fart noise")
+    fart_sfx.play()
+    print("Playing original clip")
+    original_sound.play()
+
+    fart_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.ECHO_FART)
+    print("\nPlaying fart convolution")
+    fart_conv_sound.play()
+
+
+    # YODA CONVOLUTION
+    print("\n\n\nCONVOLUTE WITH YODA")
+    yoda_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.LEGO_YODA_DEATH,
+                                     max_duration=original_sound.duration)
+    print("\nPlaying lego yoda death noise")
+    yoda_sfx.play()
+    print("Playing original clip")
+    original_sound.play()
+
+    yoda_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.LEGO_YODA_DEATH)
+    print("\nPlaying yoda convolution")
+    yoda_conv_sound.play()
+
+
+    print("\n\n\nCONVOLUTE WITH SCREAM")
+    scream_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.FADING_SCREAM,
+                                       max_duration=original_sound.duration)
+    print("\nPlaying scream noise")
+    scream_sfx.play()
+    print("Playing original sound clip")
+    original_sound.play()
+
+    scream_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.FADING_SCREAM)
+    print("\nPlaying scream convolution")
+    scream_conv_sound.play()
+
 
 
 if __name__ == "__main__":
