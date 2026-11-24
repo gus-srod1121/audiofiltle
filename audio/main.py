@@ -68,14 +68,14 @@ def main():
 
     # LOW PASS
     print("\nApplying low-pass filter")
-    lpf_sound = AudioFilter.apply_pass_filter(original_sound, f_c, AudioFilter.PassFilter.LOW_PASS)
+    lpf_sound = AudioFilter.apply_pass_filter(original_sound, AudioFilter.PassFilter.LOW_PASS, f_c)
 
     print("Playing low-pass version of clip")
     lpf_sound.play()
 
     # HIGH PASS
     print("\nApplying high-pass filter")
-    hpf_sound = AudioFilter.apply_pass_filter(original_sound, f_c, AudioFilter.PassFilter.HIGH_PASS)
+    hpf_sound = AudioFilter.apply_pass_filter(original_sound, AudioFilter.PassFilter.HIGH_PASS, f_c)
 
     print("Playing high-pass version of clip")
     hpf_sound.play()

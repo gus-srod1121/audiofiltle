@@ -1,4 +1,6 @@
 from enum import StrEnum, auto
+from pathlib import Path
+
 import numpy as np
 import scipy.signal as signal
 from .audio_sample import AudioSample
@@ -19,7 +21,7 @@ class AudioFilter:
         LONG_BRAIN_FART = Assets.Convolution.LONG_BRAIN_FART
 
     @staticmethod
-    def apply_pass_filter(audio_sample: AudioSample, cutoff_freq, filter_type: PassFilter) -> AudioSample:
+    def apply_pass_filter(audio_sample: AudioSample, filter_type: PassFilter | str, cutoff_freq: int) -> AudioSample:
         if (cutoff_freq <= 0):
             raise ValueError("Cutoff frequency must be greater than 0")
         sos = signal.butter(
@@ -33,7 +35,7 @@ class AudioFilter:
         return AudioSample(filtered_data, audio_sample.sample_rate, volume=1)
 
     @staticmethod
-    def apply_convolution(audio_sample: AudioSample, convolution_filter: ConvolutionPreset) -> AudioSample:
+    def apply_convolution(audio_sample: AudioSample, convolution_filter: ConvolutionPreset | Path | str) -> AudioSample:
         convolution_audio_sample = AudioSample.from_file(
             convolution_filter,
             sample_rate=audio_sample.sample_rate,
