@@ -53,5 +53,5 @@ class AudioSample:
         )
         return clone
 
-    def play(self):
-        sd.play(self.samples, samplerate=self.sample_rate, blocking=True)
+    def play(self, blocking=True):
+        sd.play(self.samples, samplerate=self.sample_rate, blocking=blocking)
