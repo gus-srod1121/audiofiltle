@@ -22,9 +22,8 @@ class GameScene(Scene):
 
     def enter(self, state: game_state.GameState):
         state.engine.reset_game()
-        target_freq = state.engine.target_freq
+
         # UI
-        center_anchors = {"center": "center"}
         self.init_ui(state.ui_manager)
 
     def process(self, state: GameState):

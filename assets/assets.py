@@ -15,4 +15,4 @@ class Assets:
             Path(__file__).parent / "original_sounds" / "LA_CUMBIA_DE_LOS_VAQUEROS_Bukano.mp3")
 
     class Fonts(StrEnum):
-        FRANKLIN_NORMAL = Path(__file__).parent / "fonts" / "franklin-normal.ttf"
+        FRANKLIN_NORMAL = str(Path(__file__).parent / "fonts" / "franklin-normal.ttf")

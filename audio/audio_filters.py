@@ -1,4 +1,4 @@
-from enum import StrEnum, auto
+from enum import StrEnum, auto, Enum
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +18,7 @@ class AudioFilter:
     class NoiseTypes(Enum):
         WHITE = auto()
         PINK = auto()
-        
+
     class ConvolutionPreset(StrEnum):
         ECHO_FART = Assets.Convolution.FART_REVERB_NOISE
         LEGO_YODA_DEATH = Assets.Convolution.LEGO_YODA_DEATH
@@ -51,7 +51,8 @@ class AudioFilter:
         return AudioSample(convoluted_sample, audio_sample.sample_rate, volume=1).normalize()
 
     @staticmethod
-    def add_noise(audio_sample: AudioSample, noise_level: float, noise_type: NoiseTypes = NoiseTypes.WHITE) -> AudioSample:
+    def add_noise(audio_sample: AudioSample, noise_level: float,
+                  noise_type: NoiseTypes = NoiseTypes.WHITE) -> AudioSample:
         """Adds noise to the sample. noise_level is the noise RMS as a fraction of the sample's RMS."""
         samples = audio_sample.samples
         noise = np.random.standard_normal(len(samples))
@@ -63,8 +64,8 @@ class AudioFilter:
             freqs[0] = freqs[1] if len(freqs) > 1 else 1
             noise = np.fft.irfft(spectrum / np.sqrt(freqs), n=len(noise))
 
-        noise_rms = np.sqrt(np.mean(noise**2))
-        signal_rms = np.sqrt(np.mean(samples**2))
+        noise_rms = np.sqrt(np.mean(noise ** 2))
+        signal_rms = np.sqrt(np.mean(samples ** 2))
         if noise_rms > 0:
             noise = noise / noise_rms * signal_rms * noise_level
 
