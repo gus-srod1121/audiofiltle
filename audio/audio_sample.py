@@ -25,6 +25,7 @@ class AudioSample:
 
         normalambda = lambda x: (x - sample_min) / sample_range * 2 - 1
         self.samples = np.fromiter(map(normalambda, self.samples), dtype=np.float32)
+        return self
 
     @classmethod
     def from_file(cls, filepath, max_duration, volume=1, sample_rate=DEFAULT_SAMPLE_RATE, offset: float = 0.0):
@@ -52,5 +53,5 @@ class AudioSample:
         )
         return clone
 
-    def play(self):
-        sd.play(self.samples, samplerate=self.sample_rate, blocking=True)
+    def play(self, blocking=True):
+        sd.play(self.samples, samplerate=self.sample_rate, blocking=blocking)

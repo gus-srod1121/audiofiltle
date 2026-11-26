@@ -2,7 +2,7 @@ from game_client import scenes
 from game_client.game_manager import GameManager
 from game_client.scenes import SCENES
 
-from test_client import Client as TestClient
+from test_client import TestClient as TestClient
 from audio import AudioSample
 from audio import AudioFilter
 from assets import Assets

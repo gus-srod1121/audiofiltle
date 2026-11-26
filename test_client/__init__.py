@@ -1,1 +1,1 @@
-from .client import Client
+from .test_client import TestClient
