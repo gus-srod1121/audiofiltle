@@ -11,8 +11,10 @@ from assets import Assets
 def main():
     game: GameManager = GameManager()
     game.init()
-    # game.run(scenes.SCENES.MAIN_MENU)
-    game.run()
+    game.run(scenes.SCENES.MAIN_MENU)
+    # game.run(scenes.SCENES.GAME_SCENE_PLAYING)
+    # game.run(scenes.SCENES.PAGE_NOT_FOUND)
+    # game.run()
 
     # client = TestClient()
     # client.run_game()

@@ -5,7 +5,7 @@ from typing import Any
 import pygame.display
 
 import game_client.scene
-from game_client.ui_manager import UIManager
+from game_client.ui.ui_manager import UIManager
 from game_engine import GameEngine
 
 
@@ -40,8 +40,7 @@ class GameState:
         self.game_window_surface: pygame.Surface
 
         # UI Manager
-        UI_MAIN = Path(__file__).parent / "themes.json"
-        self.ui_manager = UIManager(game_client.GAME_WINDOW_SIZE)
+        self.ui_manager: UIManager = UIManager(game_client.GAME_WINDOW_SIZE)
 
         # AudioFiltl Engine
         self.engine = GameEngine()
@@ -54,6 +53,7 @@ class GameState:
 
     def set_window(self, width=game_client.GAME_WINDOW_WIDTH, height=game_client.GAME_WINDOW_HEIGHT):
         self.game_window_surface = pygame.display.set_mode((width, height))
+        self.ui_manager.set_window(self.game_window_surface, pygame.Rect(0, 0, width, height))
 
     def set_scene(self, scene: game_client.scene.Scene):
         if scene is not None:
@@ -62,7 +62,9 @@ class GameState:
 
     def switch_scene(self, scene: game_client.scene.Scene):
         self.scene.exit(self)
-        self.ui_manager.get_root_container().clear()
+        self.ui_manager.elements.clear()
         self.set_scene(scene)
 
-
+    def quit(self):
+        self.scene.exit(self)
+        pygame.event.post(pygame.Event(pygame.QUIT))
