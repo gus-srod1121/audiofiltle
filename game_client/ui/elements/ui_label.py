@@ -4,7 +4,7 @@ import pygame
 
 from game_client import ui
 from game_client.ui import ui_manager
-from game_client.ui.elements.ui_interfaces import UIElement, UIHoverable, UIClickable
+from game_client.ui.elements.ui_interfaces import UIElement
 from game_client.ui.ui_manager import get_theme
 
 

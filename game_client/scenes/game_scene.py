@@ -1,12 +1,11 @@
 import pygame
 
 import game_client
-
-from game_client.ui import ui_manager
 from game_client import game_state, ui
+from game_client import scenes
 from game_client.game_state import GameState
 from game_client.scene import Scene
-from game_client import scenes
+from game_client.ui import ui_manager
 
 
 class GameScene(Scene):

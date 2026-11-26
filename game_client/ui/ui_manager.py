@@ -1,5 +1,4 @@
-from tkinter.font import BOLD
-from typing import Tuple, List, Callable, Dict, Any
+from typing import List, Dict, Any
 
 import pygame.event
 from pygame import Font
