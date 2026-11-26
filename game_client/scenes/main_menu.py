@@ -14,27 +14,36 @@ class MainMenuScene(scene.Scene):
 
         # UI
         self.start_button: ui.elements.UIButton
+        self.quit_button: ui.elements.UIButton
 
     def enter(self, state: game_state.GameState):
         # UI
-        main_rect = pygame.Rect(0, 0, 80, 40)
-        main_rect.center = state.game_window_surface.get_rect().center
-        main_rect.top -= 100
+        theme = get_theme()
+        main_rect = pygame.Rect(
+            theme["container_padding"] * 2,
+            game_client.GAME_WINDOW_HEIGHT // 2,
+            -1,
+            -1)
+
         ui.elements.UILabel(
             "AudioFiltl",
-            get_theme()["title_font_size"],
-            colour=get_theme()["bg_normal"],
+            theme["title_font_size"],
+            colour=theme["bg_normal"],
             manager=state.ui_manager,
             rect=main_rect)
+
         button_rect = main_rect.copy()
-        button_rect.top += 100
+        button_rect.size = (-theme["menu_button_paddingx"], -theme["menu_button_paddingy"])
+        button_rect.top = main_rect.bottom + theme["item_margins"]
+        button_rect.left = main_rect.left + theme["container_padding"]
         self.start_button = ui.elements.UIButton(
             text="Start",
             manager=state.ui_manager,
             rect=button_rect,
             use_rect=True)
+
         button_rect = button_rect.copy()
-        button_rect.top += 50
+        button_rect.top = button_rect.bottom + theme["item_margins"]
         self.quit_button = ui.elements.UIButton(
             text="Quit",
             manager=state.ui_manager,
@@ -45,7 +54,6 @@ class MainMenuScene(scene.Scene):
         super().process(state)
 
     def handle_event(self, state: game_state.GameState, event: pygame.event.Event):
-        pass
         if event.type == ui.UI_PRESSED:
             match event.element:
                 case self.start_button:

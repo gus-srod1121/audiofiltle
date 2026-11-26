@@ -27,6 +27,7 @@ class NullScene(Scene):
             rect=main_rect)
         button_rect = main_rect.copy()
         button_rect.top += 100
+        button_rect.size = [-get_theme()["button_padding"] for _ in range(2)]
         self.button = ui.elements.UIButton(
             text="Back to Home",
             manager=state.ui_manager,

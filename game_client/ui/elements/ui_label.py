@@ -21,9 +21,23 @@ class UILabel(UIElement):
 
         self.theme = get_theme()
 
+        self.size = size
+        self.font_type = font_type
+        self.colour = colour
+
         self.label_text = text
-        self.label = (ui_manager.get_font(size, font_type)
-                      .render(self.label_text, True, color=colour))
+        self.font = ui_manager.get_font(size, font_type)
+        self.label: pygame.Surface
+        self.set_text(self.label_text)
+
+        if self.rect.height < 0:
+            self.rect.height = self.label.get_height() + 2 * abs(self.rect.height)
+        if self.rect.width < 0:
+            self.rect.width = self.label.get_width() + 2 * abs(self.rect.width)
 
     def draw(self, surface: pygame.Surface):
         surface.blit(self.label, ui_manager.get_centered_pos(self.label.get_rect(), self.rect))
+
+    def set_text(self, text: str):
+        self.label_text = text
+        self.label = self.font.render(text, True, color=self.colour)

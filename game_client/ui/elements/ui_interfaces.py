@@ -11,7 +11,7 @@ class UIElement(ABC):
         if manager:
             self.manager = manager
             self.manager.elements.append(self)
-        if rect: self.rect = rect
+        if rect: self.rect: pygame.Rect = rect
 
     def process(self, event: pygame.Event):
         pass
@@ -38,8 +38,9 @@ class UIHoverable(UIElement, ABC):
 
     def process(self, event: pygame.Event):
         super().process(event)
-        colliding = self.collide_rect.collidepoint(*pygame.mouse.get_pos())
-        print(self.hovering, colliding)
+        if event.type != pygame.MOUSEMOTION:
+            return
+        colliding = self.collide_rect.collidepoint(*event.pos)
         if self.hovering:
             if not colliding:
                 self.hovering = False
@@ -70,9 +71,11 @@ class UIClickable(UIElement, ABC):
             if collide_rect: self.collide_rect = collide_rect
 
     def process(self, event: pygame.Event):
+        super().process(event)
         if event.type == pygame.MOUSEBUTTONDOWN:
-            if self.rect.collidepoint(*pygame.mouse.get_pos()) and pygame.mouse.get_pressed()[0]:
+            if event.button == 1 and self.rect.collidepoint(*event.pos):
                 self.on_click()
+                print("Clicked")
 
     def on_click(self):
         pygame.event.post(pygame.Event(ui.UI_PRESSED, {"element": self}))

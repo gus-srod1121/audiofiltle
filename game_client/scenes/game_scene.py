@@ -10,21 +10,24 @@ from game_client.ui import ui_manager
 
 class GameScene(Scene):
     BG_COLOUR = "#88c8cc"
+    ON_ENTER_EVENT = pygame.event.custom_type()
+    ON_ENTER_DELAY = 500
 
     def __init__(self, state: GameState):
         super().__init__(state)
 
-        # Theme
+        # UI
         self.background = pygame.Surface(game_client.GAME_WINDOW_SIZE)
         self.background.fill(pygame.Color(GameScene.BG_COLOUR))
 
     # --- Scene Processing ---
 
     def enter(self, state: game_state.GameState):
-        state.engine.reset_game()
+        state.engine.stop_game()
 
         # UI
-        self.init_ui(state.ui_manager)
+        self.init_ui(state)
+        pygame.time.set_timer(GameScene.ON_ENTER_EVENT, GameScene.ON_ENTER_DELAY, 1)
 
     def process(self, state: GameState):
         super().process(state)
@@ -35,6 +38,10 @@ class GameScene(Scene):
             if event.key == pygame.K_ESCAPE:
                 state.switch_scene(scenes.SCENES.MAIN_MENU(state))
 
+        if event.type == GameScene.ON_ENTER_EVENT:
+            state.engine.start_game()
+            state.engine.play_target_audio()
+
     def display(self, state: GameState):
         state.game_window_surface.blit(self.background, game_client.ORIGIN_POS)
 
@@ -44,8 +51,8 @@ class GameScene(Scene):
 
     # --- UI ---
 
-    def init_ui(self, ui_state: ui_manager.UIManager):
-        pass
+    def init_ui(self, state: GameState):
+        ui_state: ui_manager.UIManager = state.ui_manager
         # Title
         title_rect = pygame.Rect(0, 20, game_client.GAME_WINDOW_WIDTH, 40)
         ui.elements.UILabel(
@@ -53,4 +60,18 @@ class GameScene(Scene):
             size=ui_manager.get_theme()["h1_font_size"],
             rect=title_rect,
             manager=ui_state
+        )
+
+        # Guessing
+        sounds = state.engine.get_original_sound_options()
+        for sound in sounds:
+            print(sound.name)
+        ui.elements.UISlideshowMenu(
+            [
+                (option.name, option) for option in sounds
+            ],
+            "Original Audio's Song",
+            rect=pygame.Rect(25, 25, 1, 1),
+            manager=ui_state
+
         )
