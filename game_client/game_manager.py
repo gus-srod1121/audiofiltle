@@ -1,8 +1,6 @@
 """
 AudioFiltle game entry point and manager.
 """
-from typing import TypeVar
-
 import pygame
 
 import game_client

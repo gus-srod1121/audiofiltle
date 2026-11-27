@@ -13,9 +13,9 @@ def get_theme():
         "font_name": Assets.Fonts.FRANKLIN_NORMAL,
         "sysfont_name": "Arial",
 
-        "font_size": 18,
-        "h1_font_size": 36,
-        "caption_font_size": 24,
+        "font_size": 12,
+        "h1_font_size": 24,
+        "caption_font_size": 18,
         "title_font_size": 60,
         "button_font_size": 24,
 
@@ -37,7 +37,7 @@ def get_theme():
         "item_margins": 10,
 
         "caption_value_offsetx": 5,
-        "caption_value_offsety": 10,
+        "caption_value_offsety": 8,
     }
 
 
@@ -90,4 +90,4 @@ class UIManager:
 
     def draw_ui(self):
         for element in self.elements:
-            element.draw(self.window)
+            element.draw(element.container if element.container else self.window)

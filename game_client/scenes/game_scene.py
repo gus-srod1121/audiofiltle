@@ -53,25 +53,25 @@ class GameScene(Scene):
 
     def init_ui(self, state: GameState):
         ui_state: ui_manager.UIManager = state.ui_manager
+        theme = ui_manager.get_theme()
+
         # Title
-        title_rect = pygame.Rect(0, 20, game_client.GAME_WINDOW_WIDTH, 40)
+        title_rect = pygame.Rect(0, ui_manager.get_theme()["container_padding"], game_client.GAME_WINDOW_WIDTH, -1)
         ui.elements.UILabel(
             "AudioFiltl - Recreate the sound!",
-            size=ui_manager.get_theme()["h1_font_size"],
+            size=theme["h1_font_size"],
             rect=title_rect,
             manager=ui_state
         )
 
         # Guessing
+        form_rect = pygame.Rect()
         sounds = state.engine.get_original_sound_options()
-        for sound in sounds:
-            print(sound.name)
         ui.elements.UISlideshowMenu(
             [
                 (option.name, option) for option in sounds
             ],
             "Original Audio's Song",
             rect=pygame.Rect(25, 25, 1, 1),
-            manager=ui_state
-
+            manager=ui_state,
         )
