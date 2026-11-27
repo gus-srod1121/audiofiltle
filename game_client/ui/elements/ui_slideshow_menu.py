@@ -23,8 +23,6 @@ class UISlideshowMenu(UIData):
         # UI Setup
         self.elements = []
         self.theme = get_theme()
-        self.background = pygame.Surface(self.rect.size)
-        self.background.fill(self.theme["bg_normal"])
 
         # Menu caption
         self.label = ui.elements.UILabel(
@@ -90,7 +88,6 @@ class UISlideshowMenu(UIData):
                 self.option_label.set_text(self.options[0][0])
 
     def draw(self, surface: pygame.Surface):
-        surface.blit(self.background, self.rect)
         for element in self.elements:
             element.draw(surface)
 
