@@ -3,6 +3,7 @@ import pygame
 import game_client
 from game_client import game_state, ui
 from game_client import scene
+from game_client.ui import ui_manager
 from game_client.ui.ui_manager import get_theme
 
 
@@ -10,7 +11,7 @@ class MainMenuScene(scene.Scene):
     def __init__(self, state: game_state.GameState):
         super().__init__(state)
         self.background = pygame.Surface(game_client.GAME_WINDOW_SIZE)
-        self.background.fill((33, 109, 250))
+        self.background.fill(ui_manager.get_theme()["bg_window"])
 
         # UI
         self.start_button: ui.elements.UIButton

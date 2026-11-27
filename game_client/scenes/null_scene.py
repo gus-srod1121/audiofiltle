@@ -34,6 +34,18 @@ class NullScene(Scene):
             rect=button_rect,
             use_rect=True)
 
+        slider_rect = pygame.Rect(50, 50, 100, 40)
+        slider_rect.height = 20
+        surf = pygame.Surface(slider_rect.size)
+        surf.fill(pygame.Color(0,0,0))
+        self.cutoff_freq_getter = ui.elements.UIPickableSurface(
+            surf,
+            constrain=slider_rect.copy().scale_by(10),
+            rect=slider_rect,
+            use_rect=True,
+            manager=state.ui_manager
+        )
+
     def process(self, state: game_state.GameState):
         super().process(state)
 
