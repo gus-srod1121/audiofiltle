@@ -20,7 +20,7 @@ def get_theme():
         "button_font_size": 24,
 
         "button_label_colour": pygame.Color.from_hex("#0235ff"),
-        "contrast_colour": pygame.Color("#5093a5"),
+        "contrast_colour": pygame.Color("#B0F3F5"),
 
         "bg_window": pygame.Color.from_hex("#eeffff"),
 
@@ -30,8 +30,8 @@ def get_theme():
         "bg_hover": pygame.Color.from_hex("#8fa0b2"),
         "bg_active": pygame.Color.from_hex("#a0b0c0"),
 
-        "slider_knob_size": 4,
-        "slider_knob_colour": pygame.Color(0, 0, 0),
+        "slider_knob_size": 10,
+        "slider_knob_colour": pygame.Color(110, 100, 115),
 
         "button_padding": 5,
         "button_paddingx": 5,
