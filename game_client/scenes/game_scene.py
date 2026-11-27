@@ -117,10 +117,9 @@ class GameScene(Scene):
         form_rect = form_rect.copy()
         form_rect.top = form_rect.bottom + theme["item_margins"]
         slider_rect = form_rect.copy()
-        slider_rect.height = 30
         self.cutoff_freq_getter = ui.elements.UISlider(
             state.engine.RAND_CUTOFF_FREQ_RANGE,
-            f"Cutoff Frequency (Range in Hz: {state.engine.RAND_CUTOFF_FREQ_RANGE})",
+            f"Cutoff Frequency: {state.engine.RAND_CUTOFF_FREQ_RANGE})",
             rect=slider_rect,
             use_rect=True,
             manager=ui_state,

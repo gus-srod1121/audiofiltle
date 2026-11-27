@@ -32,16 +32,28 @@ class UISlider(UIData, UIClickable, UIHoverable):
         self.elements = []
         self.theme = get_theme()
 
+        # Label
+        caption_rect = pygame.Rect(*self.rect.topleft, self.rect.width, -1)
+        self.label = ui.elements.UILabel(
+            label_text,
+            self.theme["caption_font_size"],
+            rect=caption_rect,
+            manager=self
+        )
+        self.label.rect.left = self.rect.centerx
+
         # Background
-        self.background = pygame.Surface(self.rect.size)
+        self.slider_rect = pygame.Rect(0, 0, self.rect.width, 40)
+        self.slider_rect.centerx = self.rect.centerx + self.theme["caption_value_offsetx"]
+        self.slider_rect.bottom = self.rect.bottom
+        self.background = pygame.Surface(self.slider_rect.size)
         self.background.fill(self.theme["bg_form"])
 
         # Slider Bar
-        self.constrain_rect = self.rect.copy()
+        self.constrain_rect = self.slider_rect.copy()
         self.constrain_rect.height = 2
-        # self.constrain_rect.width -= self.theme["caption_value_offsetx"]
-        self.constrain_rect.centery = self.rect.bottom - self.theme["button_paddingy"]
-        self.constrain_rect.centerx = self.rect.centerx
+        self.constrain_rect.centery = self.slider_rect.bottom - self.theme["button_paddingy"]
+        self.constrain_rect.centerx = self.slider_rect.centerx
 
         # Bar
         self.bar_rect = self.constrain_rect.scale_by(1, 4)
@@ -67,15 +79,17 @@ class UISlider(UIData, UIClickable, UIHoverable):
             use_rect=False
         )
 
-        # Label
-        self.label = ui.elements.UILabel(
-            label_text,
+        # Current Value Label
+        value_rect = pygame.Rect(0, 0, self.rect.width, -1)
+        value_rect.centerx = self.slider_rect.centerx
+        value_rect.top = self.slider_rect.top + self.theme["button_paddingy"]
+        self.value_label = ui.elements.UILabel(
+            self._get_str_value(),
             self.theme["caption_font_size"],
-            rect=pygame.Rect(*self.rect.topleft, self.rect.width, -1),
+            rect=value_rect,
             colour=self.theme["contrast_colour"],
             manager=self
         )
-        self.label.set_text(str(self.get_value()))
 
     def process(self, event: pygame.Event):
         super().process(event)
@@ -96,16 +110,19 @@ class UISlider(UIData, UIClickable, UIHoverable):
                 self.set_value()
 
     def draw(self, surface: pygame.Surface):
-        surface.blit(self.background, self.rect)
+        surface.blit(self.background, self.slider_rect)
         surface.blit(self.bar, self.bar_rect)
         for element in self.elements:
             element.draw(surface)
 
     def set_value(self):
-        self.label.set_text(str(self.get_value()))
+        self.value_label.set_text(self._get_str_value())
         self.slider_percent = (
                 (self.slider_knob.rect.left - self.slider_knob.constrain.left) /
                 (self.slider_knob.constrain.width - self.slider_knob.rect.width))
 
     def get_value(self):
         return round(self.slider_percent * self._distance + self.range[0], self.round_to)
+
+    def _get_str_value(self):
+        return str(self.get_value()) + " Hz"
