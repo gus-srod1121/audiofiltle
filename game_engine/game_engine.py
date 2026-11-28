@@ -18,6 +18,9 @@ class GameEngine:
     RAND_CUTOFF_FREQ_RANGE = [220, 4_000]
     CUTOFF_FREQ_STEP = 110
 
+    PITCH_SEMITONE_RANGE = range(-12, 13)
+    PITCH_TOLERANCE = 2
+
     def __init__(self):
         self.target_audio_sample = None
         self.is_running = False
@@ -59,11 +62,20 @@ class GameEngine:
 
         random_convolution_choice = random.choice(self.get_convolution_options())
 
+        if random.randint(0, 1) == 0:
+            random_pitch = random.randint(
+                self.PITCH_SEMITONE_RANGE[0],
+                self.PITCH_SEMITONE_RANGE[1]
+            )
+        else:
+            random_pitch = 0
+
         self.target_audio_components = GameGuessComponents(
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
-            convolution_sound_path=random_convolution_choice
+            convolution_sound_path=random_convolution_choice,
+            pitch_semitones=random_pitch,
         )
         return self.target_audio_components
 
@@ -103,6 +115,9 @@ class GameEngine:
                 convolution_filter=components.convolution_sound_path,
             )
 
+        if components.pitch_semitones is not None:
+            sample = AudioFilter.change_pitch(sample, components.pitch_semitones)
+
         return sample
 
     @staticmethod
@@ -134,9 +149,13 @@ class GameEngine:
 
         self.attempts_left -= 1
 
+        # Match original sound
         sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
+
+        # Match pass filter
         pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
 
+        # Match cutoff frequency
         if self.target_audio_components.cutoff_frequency is not None:
             if guess.cutoff_frequency is not None:
                 target_freq = self.target_audio_components.cutoff_frequency
@@ -148,13 +167,19 @@ class GameEngine:
         else:
             cutoff_frequency_match = True
 
+        # Match convolution
         convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
+
+        # Match pitch
+        target_pitch = self.target_audio_components.pitch_semitones
+        pitch_match = abs(guess.pitch_semitones - target_pitch) <= self.PITCH_TOLERANCE
 
         all_match = (
                 sound_match
                 and pass_filter_match
                 and cutoff_frequency_match
                 and convolution_match
+                and pitch_match
         )
 
         if all_match:
