@@ -1,4 +1,6 @@
+from .game_difficulty import GameDifficulty
 from .game_guess_components import GameGuessComponents
+from .game_difficulty import GameDifficulty
 
 import random
 from enum import Enum
@@ -19,9 +21,9 @@ class GameEngine:
     CUTOFF_FREQ_STEP = 110
 
     PITCH_SEMITONE_RANGE = range(-12, 13)
-    PITCH_TOLERANCE = 2
+    PITCH_TOLERANCE = 4
 
-    def __init__(self):
+    def __init__(self, difficulty: GameDifficulty | None = None):
         self.target_audio_sample = None
         self.is_running = False
         self.status = "N/A"
@@ -29,6 +31,7 @@ class GameEngine:
         self.attempts_left = 0
         self.won = False
 
+        self.difficulty = difficulty if difficulty is not None else GameDifficulty()
         self.target_audio_components = GameGuessComponents()
 
     # region Getters
