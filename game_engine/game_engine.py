@@ -202,7 +202,8 @@ class GameEngine:
                 "original_sound_path": sound_match,
                 "pass_filter_type": pass_filter_match,
                 "cutoff_frequency": cutoff_frequency_match,
-                "convolution_sound_path": convolution_match
+                "convolution_sound_path": convolution_match,
+                "pitch_semitones": pitch_match,
             },
             "target": self.target_audio_components
         }
