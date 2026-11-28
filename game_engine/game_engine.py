@@ -49,7 +49,7 @@ class GameEngine:
 
     @staticmethod
     def get_pitch_range():
-        return range(-12, 13)
+        return GameEngine.PITCH_SEMITONE_RANGE
     #endregion
 
     def generate_random_target_game_audio(self):
