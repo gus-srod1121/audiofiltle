@@ -46,6 +46,10 @@ class GameEngine:
     def get_convolution_options():
         """Gets a list of all possible convolution options."""
         return [None, *list(Assets.Convolution)]
+
+    @staticmethod
+    def get_pitch_range():
+        return range(-12, 13)
     #endregion
 
     def generate_random_target_game_audio(self):
