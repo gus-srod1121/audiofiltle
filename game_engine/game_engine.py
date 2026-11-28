@@ -23,6 +23,8 @@ class GameEngine:
     PITCH_SEMITONE_RANGE = range(-12, 13)
     PITCH_TOLERANCE = 4
 
+    DEFAULT_DIFFICULTY = GameDifficulty(True, True, False, False)
+
     def __init__(self, difficulty: GameDifficulty | None = None):
         self.target_audio_sample = None
         self.is_running = False
