@@ -1,6 +1,5 @@
 from .game_difficulty import GameDifficulty
 from .game_guess_components import GameGuessComponents
-from .game_difficulty import GameDifficulty
 
 import random
 from enum import Enum
@@ -24,6 +23,7 @@ class GameEngine:
     PITCH_TOLERANCE = 4
 
     DEFAULT_DIFFICULTY = GameDifficulty(True, True, False, False)
+    DEFAULT_CUTOFF_FREQ = 880
 
     def __init__(self, difficulty: GameDifficulty | None = None):
         self.target_audio_sample = None
@@ -69,11 +69,14 @@ class GameEngine:
         if self.difficulty.allow_pass_filter:
             random_pass_filter = random.choice(self.get_pass_filter_options())
             if random_pass_filter is not None:
-                random_cutoff_frequency = random.randrange(
-                    self.RAND_CUTOFF_FREQ_RANGE[0],
-                    self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
-                    self.CUTOFF_FREQ_STEP
-                )
+                if self.difficulty.allow_guessing_cutoff:
+                    random_cutoff_frequency = random.randrange(
+                        self.RAND_CUTOFF_FREQ_RANGE[0],
+                        self.RAND_CUTOFF_FREQ_RANGE[1],
+                        self.CUTOFF_FREQ_STEP,
+                    )
+                else:
+                    random_cutoff_frequency = self.DEFAULT_CUTOFF_FREQ
             else:
                 random_cutoff_frequency = None
         else:

@@ -1,4 +1,4 @@
-from game_engine import GameEngine, GameGuessComponents, GameDifficulty
+from game_engine import GameDifficulty, GameEngine, GameGuessComponents
 
 
 class TestClient:
@@ -8,46 +8,46 @@ class TestClient:
         (
             "Easy (Pass Filter only)",
             GameDifficulty(
-                True,
-                False,
-                False,
-                False
+                pf=True,
+                cv=False,
+                fc=False,
+                ps=False,
             ),
         ),
         (
             "Medium (Pass Filter + Convolution)",
             GameDifficulty(
-                True,
-                True,
-                False,
-                False
+                pf=True,
+                cv=True,
+                fc=True,
+                ps=False,
             ),
         ),
         (
             "Hard (Pitch Shift + Convolution)",
             GameDifficulty(
-                True,
-                True,
-                True,
-                False
+                pf=False,
+                cv=True,
+                fc=False,
+                ps=True,
             ),
         ),
         (
             "Really Hard (Pitch Shift + Pass Filter)",
             GameDifficulty(
-                True,
-                True,
-                False,
-                True
+                pf=True,
+                cv=False,
+                fc=True,
+                ps=True,
             ),
         ),
         (
             "IMPOSSIBLE (All Enabled)",
             GameDifficulty(
-                True,
-                True,
-                True,
-                True
+                pf=True,
+                cv=True,
+                fc=True,
+                ps=True,
             ),
         ),
     ]
@@ -106,9 +106,12 @@ class TestClient:
         if selected is None:
             return None, None
 
+        if not self.game.difficulty.allow_guessing_cutoff:
+            return selected, self.game.DEFAULT_CUTOFF_FREQ
+
         low_hz, high_hz = self.game.RAND_CUTOFF_FREQ_RANGE
         step_hz = self.game.CUTOFF_FREQ_STEP
-        default_hz = current_cutoff if current_cutoff is not None else 1100
+        default_hz = current_cutoff if current_cutoff not in (None, 0) else self.game.DEFAULT_CUTOFF_FREQ
 
         while True:
             raw = input(
@@ -147,17 +150,24 @@ class TestClient:
             print(f"Pitch shift must be between {low_semi} and {high_semi}.")
 
     def _print_guess(self, guess: GameGuessComponents):
-        pf_text = self._label(guess.pass_filter_type)
-        if guess.pass_filter_type is not None:
-            pf_text = f"{pf_text} @ {guess.cutoff_frequency} Hz"
-
+        diff = self.game.difficulty
         print("\nCurrent Guess:")
         print(f"  Original Sound : {self._label(guess.original_sound_path)}")
-        print(f"  Pass Filter    : {pf_text}")
-        print(f"  Convolution    : {self._label(guess.convolution_sound_path)}")
-        print(f"  Pitch Shift    : {self._format_pitch(guess.pitch_semitones)}")
+
+        if diff.allow_pass_filter:
+            pf_text = self._label(guess.pass_filter_type)
+            if guess.pass_filter_type is not None and diff.allow_guessing_cutoff:
+                pf_text = f"{pf_text} @ {guess.cutoff_frequency} Hz"
+            print(f"  Pass Filter    : {pf_text}")
+
+        if diff.allow_convolution:
+            print(f"  Convolution    : {self._label(guess.convolution_sound_path)}")
+
+        if diff.allow_pitch_shifts:
+            print(f"  Pitch Shift    : {self._format_pitch(guess.pitch_semitones)}")
 
     def _print_result(self, result: dict):
+        diff = self.game.difficulty
         checks = result.get("checks", {})
         freq_labels = {
             "WITHIN_HALF_TO_DOUBLE": "CORRECT (within 0.5x-2x of target)",
@@ -174,24 +184,34 @@ class TestClient:
 
         print("\n--- Guess Results ---")
         print(f"  Original Sound : {'CORRECT' if checks.get('original_sound_path') else 'WRONG'}")
-        print(f"  Pass Filter    : {'CORRECT' if checks.get('pass_filter_type') else 'WRONG'}")
-        print(f"  Cutoff Freq    : {freq_text}")
-        print(f"  Convolution    : {'CORRECT' if checks.get('convolution_sound_path') else 'WRONG'}")
-        print(f"  Pitch Shift    : {'CORRECT' if checks.get('pitch_semitones') else 'WRONG'}")
+        if diff.allow_pass_filter:
+            print(f"  Pass Filter    : {'CORRECT' if checks.get('pass_filter_type') else 'WRONG'}")
+            if diff.allow_guessing_cutoff:
+                print(f"  Cutoff Freq    : {freq_text}")
+        if diff.allow_convolution:
+            print(f"  Convolution    : {'CORRECT' if checks.get('convolution_sound_path') else 'WRONG'}")
+        if diff.allow_pitch_shifts:
+            print(f"  Pitch Shift    : {'CORRECT' if checks.get('pitch_semitones') else 'WRONG'}")
         print(f"  Attempts Left  : {result.get('attempts_left', 'N/A')}")
 
     def _print_answer_and_replay(self, won: bool, answer: GameGuessComponents):
+        diff = self.game.difficulty
         print("\n" + "=" * 30)
         print("YOU WIN!" if won else "YOU LOSE!")
         print("=" * 30)
         print("Correct Answer:")
         print(f"  Original Sound : {self._label(answer.original_sound_path)}")
-        if answer.pass_filter_type is None:
-            print("  Pass Filter    : None")
-        else:
-            print(f"  Pass Filter    : {self._label(answer.pass_filter_type)} @ {answer.cutoff_frequency} Hz")
-        print(f"  Convolution    : {self._label(answer.convolution_sound_path)}")
-        print(f"  Pitch Shift    : {self._format_pitch(answer.pitch_semitones)}")
+        if diff.allow_pass_filter:
+            if answer.pass_filter_type is None:
+                print("  Pass Filter    : None")
+            elif diff.allow_guessing_cutoff:
+                print(f"  Pass Filter    : {self._label(answer.pass_filter_type)} @ {answer.cutoff_frequency} Hz")
+            else:
+                print(f"  Pass Filter    : {self._label(answer.pass_filter_type)}")
+        if diff.allow_convolution:
+            print(f"  Convolution    : {self._label(answer.convolution_sound_path)}")
+        if diff.allow_pitch_shifts:
+            print(f"  Pitch Shift    : {self._format_pitch(answer.pitch_semitones)}")
 
         print("\nReplaying target audio...")
         self.game.play_target_audio()
@@ -212,38 +232,64 @@ class TestClient:
             game.play_target_audio()
 
             guess = GameGuessComponents()
+            if not difficulty.allow_guessing_cutoff:
+                guess.cutoff_frequency = game.DEFAULT_CUTOFF_FREQ
 
             while game.is_running:
                 print(f"\nAttempts remaining: {game.attempts_left}")
                 self._print_guess(guess)
 
+                actions = []
                 print("\nActions:")
-                print("  [1] Select original sound")
-                print("  [2] Select pass filter & cutoff frequency")
-                print("  [3] Select convolution sound")
-                print("  [4] Select pitch shift")
-                print("  [5] Replay target audio")
-                print("  [6] Listen to your audio so far")
-                print("  [7] Submit guess")
 
-                action = self.prompt_num_input("Choose an action:")
+                actions.append("original")
+                print(f"  [{len(actions)}] Select original sound")
 
-                if action == 1:
+                if difficulty.allow_pass_filter:
+                    actions.append("pass_filter")
+                    pf_label = "Select pass filter & cutoff frequency" if difficulty.allow_guessing_cutoff else "Select pass filter"
+                    print(f"  [{len(actions)}] {pf_label}")
+
+                if difficulty.allow_convolution:
+                    actions.append("convolution")
+                    print(f"  [{len(actions)}] Select convolution sound")
+
+                if difficulty.allow_pitch_shifts:
+                    actions.append("pitch")
+                    print(f"  [{len(actions)}] Select pitch shift")
+
+                actions.append("replay")
+                print(f"  [{len(actions)}] Replay target audio")
+
+                actions.append("preview")
+                print(f"  [{len(actions)}] Listen to your audio so far")
+
+                actions.append("submit")
+                print(f"  [{len(actions)}] Submit guess")
+
+                choice_num = self.prompt_num_input("Choose an action:")
+                if not (1 <= choice_num <= len(actions)):
+                    print(f"Invalid action. Pick 1-{len(actions)}.")
+                    continue
+
+                action = actions[choice_num - 1]
+
+                if action == "original":
                     sound_opts = game.get_original_sound_options()
                     guess.original_sound_path = self._choose_from_list("Choose Original Sound", sound_opts)
-                elif action == 2:
+                elif action == "pass_filter":
                     pf_type, freq = self._choose_pass_filter(guess.cutoff_frequency)
                     guess.pass_filter_type = pf_type
                     guess.cutoff_frequency = freq
-                elif action == 3:
+                elif action == "convolution":
                     conv_opts = game.get_convolution_options()
                     guess.convolution_sound_path = self._choose_from_list("Choose Convolution Sound", conv_opts)
-                elif action == 4:
+                elif action == "pitch":
                     guess.pitch_semitones = self._choose_pitch(guess.pitch_semitones)
-                elif action == 5:
+                elif action == "replay":
                     print("Replaying target audio...")
                     game.play_target_audio()
-                elif action == 6:
+                elif action == "preview":
                     if guess.original_sound_path is None:
                         print("Select an original sound first before previewing.")
                         continue
@@ -253,7 +299,7 @@ class TestClient:
                         game.play_audio_sample(preview)
                     except Exception as exc:
                         print(f"Could not play preview: {exc}")
-                elif action == 7:
+                elif action == "submit":
                     if guess.original_sound_path is None:
                         print("Select an original sound first before submitting.")
                         continue
@@ -266,8 +312,6 @@ class TestClient:
                         self._print_result(result)
                     else:
                         self._print_answer_and_replay(result["won"], result["target"])
-                else:
-                    print("Invalid action. Pick 1-7.")
 
             if not self.prompt_confirm("Play again?"):
                 print("Goodbye!")
