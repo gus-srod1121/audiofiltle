@@ -18,31 +18,31 @@ class TestClient:
             "Medium (Pass Filter + Convolution)",
             GameDifficulty(
                 pf=True,
+                fc=False,
+                cv=True,
+                ps=False,
+            ),
+        ),
+        (
+            "Hard (Pass Filter + Cutoff Freq + Convolution)",
+            GameDifficulty(
+                pf=True,
                 fc=True,
                 cv=True,
                 ps=False,
             ),
         ),
         (
-            "Hard (Pitch Shift + Convolution)",
+            "Really Hard (Pass Filter + Convolution + Pitch Shift)",
             GameDifficulty(
-                pf=False,
+                pf=True,
                 fc=False,
                 cv=True,
                 ps=True,
             ),
         ),
         (
-            "Really Hard (Pitch Shift + Pass Filter)",
-            GameDifficulty(
-                pf=True,
-                fc=True,
-                cv=False,
-                ps=True,
-            ),
-        ),
-        (
-            "IMPOSSIBLE (All Enabled)",
+            "IMPOSSIBLE (Pass Filter + Cutoff Freq + Convolution + Pitch Shift - ALL ENABLED)",
             GameDifficulty(
                 pf=True,
                 fc=True,
