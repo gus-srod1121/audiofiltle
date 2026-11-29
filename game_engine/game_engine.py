@@ -57,24 +57,38 @@ class GameEngine:
         return GameEngine.PITCH_SEMITONE_RANGE
     #endregion
 
+    # region Setters
+    def set_difficulty(self, difficulty: GameDifficulty):
+        """Sets the difficulty of the game"""
+        self.difficulty = difficulty
+    # endregion
+
     def generate_random_target_game_audio(self):
         random_sound_choice = random.choice(self.get_original_sound_options())
-        random_pass_filter = random.choice(self.get_pass_filter_options())
-        if random_pass_filter is not None:
-            random_cutoff_frequency = random.randrange(
-                self.RAND_CUTOFF_FREQ_RANGE[0],
-                self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
-                self.CUTOFF_FREQ_STEP
-            )
+
+        if self.difficulty.allow_pass_filter:
+            random_pass_filter = random.choice(self.get_pass_filter_options())
+            if random_pass_filter is not None:
+                random_cutoff_frequency = random.randrange(
+                    self.RAND_CUTOFF_FREQ_RANGE[0],
+                    self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
+                    self.CUTOFF_FREQ_STEP
+                )
+            else:
+                random_cutoff_frequency = None
         else:
+            random_pass_filter = None
             random_cutoff_frequency = None
 
-        random_convolution_choice = random.choice(self.get_convolution_options())
+        if self.difficulty.allow_convolution:
+            random_convolution_choice = random.choice(self.get_convolution_options())
+        else:
+            random_convolution_choice = None
 
-        if random.randint(0, 1) == 0:
-            random_pitch = random.randint(
-                self.PITCH_SEMITONE_RANGE[0],
-                self.PITCH_SEMITONE_RANGE[1]
+        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) == 0:
+            random_pitch = random.randrange(
+                self.PITCH_SEMITONE_RANGE.start,
+                self.PITCH_SEMITONE_RANGE.stop,
             )
         else:
             random_pitch = 0
