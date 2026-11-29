@@ -132,7 +132,7 @@ class GameEngine:
             sample = AudioFilter.apply_pass_filter(
                 sample,
                 components.pass_filter_type,
-                components.cutoff_frequency,
+                components.cutoff_frequency if components.cutoff_frequency is not None else GameEngine.DEFAULT_CUTOFF_FREQ,
             )
 
         if components.convolution_sound_path is not None:
@@ -185,7 +185,9 @@ class GameEngine:
             pass_filter_match = True
 
         # Match cutoff frequency
-        if self.target_audio_components.cutoff_frequency is not None:
+        if not self.difficulty.allow_pass_filter or not self.difficulty.allow_guessing_cutoff:
+            cutoff_frequency_match = True
+        elif self.target_audio_components.cutoff_frequency is not None:
             if guess.cutoff_frequency is not None:
                 target_freq = self.target_audio_components.cutoff_frequency
                 min_allowed_fc = target_freq * 0.5
