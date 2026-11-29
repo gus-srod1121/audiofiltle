@@ -81,14 +81,14 @@ def main():
 
     # FART CONVOLUTION
     print("\n\n\nCONVOLUTE WITH FART")
-    fart_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.ECHO_FART,
+    fart_sfx = AudioSample.from_file(AudioFilter.ConvolutionPreset.FART_REVERB_NOISE,
                                      max_duration=original_sound.duration)
     print("\nPlaying fart noise")
     fart_sfx.play()
     print("Playing original clip")
     original_sound.play()
 
-    fart_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.ECHO_FART)
+    fart_conv_sound = AudioFilter.apply_convolution(original_sound, AudioFilter.ConvolutionPreset.FART_REVERB_NOISE)
     print("\nPlaying fart convolution")
     fart_conv_sound.play()
 

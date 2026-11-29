@@ -20,10 +20,13 @@ class AudioFilter:
         PINK = auto()
 
     class ConvolutionPreset(StrEnum):
-        ECHO_FART = Assets.Convolution.FART_REVERB_NOISE
-        LEGO_YODA_DEATH = Assets.Convolution.LEGO_YODA_DEATH
-        FADING_SCREAM = Assets.Convolution.FADING_SCREAM
-        LONG_BRAIN_FART = Assets.Convolution.LONG_BRAIN_FART
+        FART_REVERB_NOISE = Assets.Convolution.FART_REVERB_NOISE
+        FADING_SCREAM_RESPONSE = Assets.Convolution.FADING_SCREAM_RESPONSE
+        LONG_DETUNED_SPACE_RESPONSE = Assets.Convolution.LONG_DETUNED_SPACE_RESPONSE
+        LARGE_SPRING_REVERB_RESPONSE = Assets.Convolution.LARGE_SPRING_REVERB_RESPONSE
+        STONE_WALL_BEDROOM_RESPONSE = Assets.Convolution.STONE_WALL_BEDROOM_RESPONSE
+        VINTAGE_PAD_RESPONSE = Assets.Convolution.VINTAGE_PAD_RESPONSE
+
 
     @staticmethod
     def apply_pass_filter(audio_sample: AudioSample, filter_type: PassFilter | str, cutoff_freq: int) -> AudioSample:
