@@ -30,6 +30,9 @@ def get_theme():
         "bg_hover": pygame.Color.from_hex("#8fa0b2"),
         "bg_active": pygame.Color.from_hex("#a0b0c0"),
 
+        "lose_colour": pygame.Color(163, 100, 33),
+        "win_colour": pygame.Color(63, 200, 99),
+
         "slider_knob_size": 10,
         "slider_knob_colour": pygame.Color(110, 100, 115),
 
