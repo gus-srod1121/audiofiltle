@@ -1,3 +1,4 @@
+from .game_difficulty import GameDifficulty
 from .game_guess_components import GameGuessComponents
 
 import random
@@ -18,7 +19,13 @@ class GameEngine:
     RAND_CUTOFF_FREQ_RANGE = [220, 4_000]
     CUTOFF_FREQ_STEP = 110
 
-    def __init__(self):
+    PITCH_SEMITONE_RANGE = range(-12, 13)
+    PITCH_TOLERANCE = 4
+
+    DEFAULT_DIFFICULTY = GameDifficulty(True, True, False, False)
+    DEFAULT_CUTOFF_FREQ = 880
+
+    def __init__(self, difficulty: GameDifficulty | None = None):
         self.target_audio_sample = None
         self.is_running = False
         self.status = "N/A"
@@ -26,6 +33,7 @@ class GameEngine:
         self.attempts_left = 0
         self.won = False
 
+        self.difficulty = difficulty if difficulty is not None else GameDifficulty()
         self.target_audio_components = GameGuessComponents()
 
     # region Getters
@@ -43,27 +51,57 @@ class GameEngine:
     def get_convolution_options():
         """Gets a list of all possible convolution options."""
         return [None, *list(Assets.Convolution)]
+
+    @staticmethod
+    def get_pitch_range():
+        return GameEngine.PITCH_SEMITONE_RANGE
     #endregion
+
+    # region Setters
+    def set_difficulty(self, difficulty: GameDifficulty):
+        """Sets the difficulty of the game"""
+        self.difficulty = difficulty
+    # endregion
 
     def generate_random_target_game_audio(self):
         random_sound_choice = random.choice(self.get_original_sound_options())
-        random_pass_filter = random.choice(self.get_pass_filter_options())
-        if random_pass_filter is not None:
-            random_cutoff_frequency = random.randrange(
-                self.RAND_CUTOFF_FREQ_RANGE[0],
-                self.RAND_CUTOFF_FREQ_RANGE[1] + self.CUTOFF_FREQ_STEP,
-                self.CUTOFF_FREQ_STEP
-            )
+
+        if self.difficulty.allow_pass_filter:
+            random_pass_filter = random.choice(self.get_pass_filter_options())
+            if random_pass_filter is not None:
+                if self.difficulty.allow_guessing_cutoff:
+                    random_cutoff_frequency = random.randrange(
+                        self.RAND_CUTOFF_FREQ_RANGE[0],
+                        self.RAND_CUTOFF_FREQ_RANGE[1],
+                        self.CUTOFF_FREQ_STEP,
+                    )
+                else:
+                    random_cutoff_frequency = self.DEFAULT_CUTOFF_FREQ
+            else:
+                random_cutoff_frequency = None
         else:
+            random_pass_filter = None
             random_cutoff_frequency = None
 
-        random_convolution_choice = random.choice(self.get_convolution_options())
+        if self.difficulty.allow_convolution:
+            random_convolution_choice = random.choice(self.get_convolution_options())
+        else:
+            random_convolution_choice = None
+
+        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0: # 33% No pitch shift bc it's really hard
+            random_pitch = random.randrange(
+                self.PITCH_SEMITONE_RANGE.start,
+                self.PITCH_SEMITONE_RANGE.stop,
+            )
+        else:
+            random_pitch = 0
 
         self.target_audio_components = GameGuessComponents(
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
-            convolution_sound_path=random_convolution_choice
+            convolution_sound_path=random_convolution_choice,
+            pitch_semitones=random_pitch,
         )
         return self.target_audio_components
 
@@ -103,6 +141,9 @@ class GameEngine:
                 convolution_filter=components.convolution_sound_path,
             )
 
+        if components.pitch_semitones is not None:
+            sample = AudioFilter.change_pitch(sample, components.pitch_semitones)
+
         return sample
 
     @staticmethod
@@ -134,9 +175,16 @@ class GameEngine:
 
         self.attempts_left -= 1
 
+        # Match original sound
         sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
-        pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
 
+        # Match pass filter
+        if self.difficulty.allow_pass_filter:
+            pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
+        else:
+            pass_filter_match = True
+
+        # Match cutoff frequency
         if self.target_audio_components.cutoff_frequency is not None:
             if guess.cutoff_frequency is not None:
                 target_freq = self.target_audio_components.cutoff_frequency
@@ -148,13 +196,25 @@ class GameEngine:
         else:
             cutoff_frequency_match = True
 
-        convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
+        # Match convolution
+        if self.difficulty.allow_convolution:
+            convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
+        else:
+            convolution_match = True
+
+        # Match pitch
+        if self.difficulty.allow_pitch_shifts:
+            target_pitch = self.target_audio_components.pitch_semitones
+            pitch_match = abs(guess.pitch_semitones - target_pitch) <= self.PITCH_TOLERANCE
+        else:
+            pitch_match = True
 
         all_match = (
                 sound_match
                 and pass_filter_match
                 and cutoff_frequency_match
                 and convolution_match
+                and pitch_match
         )
 
         if all_match:
@@ -173,7 +233,8 @@ class GameEngine:
                 "original_sound_path": sound_match,
                 "pass_filter_type": pass_filter_match,
                 "cutoff_frequency": cutoff_frequency_match,
-                "convolution_sound_path": convolution_match
+                "convolution_sound_path": convolution_match,
+                "pitch_semitones": pitch_match,
             },
             "target": self.target_audio_components
         }

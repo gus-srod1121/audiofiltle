@@ -9,9 +9,16 @@ class GameGuessComponents:
     pass_filter_type: AudioFilter.PassFilter | str | None = None
     cutoff_frequency: int | None = 0
     convolution_sound_path: AudioFilter.ConvolutionPreset | Path | str | None = None
+    pitch_semitones: int = 0
 
     def __str__(self):
-        return f"Original Sound: {self.original_sound_path}\nPass Filter Type: {self.pass_filter_type}\nCutoff Frequency: {self.cutoff_frequency}\nConvolution Sound: {self.convolution_sound_path}"
+        return (
+            f"Original Sound: {self.original_sound_path}\n"
+            f"Pass Filter Type: {self.pass_filter_type}\n"
+            f"Cutoff Frequency: {self.cutoff_frequency}\n"
+            f"Convolution Sound: {self.convolution_sound_path}\n"
+            f"Pitch Semitones: {self.pitch_semitones}"
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, GameGuessComponents):
