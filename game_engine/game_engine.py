@@ -12,6 +12,7 @@ class GameStatus(Enum):
     WON = 1
     LOST = 2
 
+
 class GameEngine:
     MAX_ATTEMPTS = 2
     CLIP_DURATION = 5.0
@@ -55,12 +56,14 @@ class GameEngine:
     @staticmethod
     def get_pitch_range():
         return GameEngine.PITCH_SEMITONE_RANGE
-    #endregion
+
+    # endregion
 
     # region Setters
     def set_difficulty(self, difficulty: GameDifficulty):
         """Sets the difficulty of the game"""
         self.difficulty = difficulty
+
     # endregion
 
     def generate_random_target_game_audio(self):
@@ -88,7 +91,7 @@ class GameEngine:
         else:
             random_convolution_choice = None
 
-        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0: # 33% No pitch shift bc it's really hard
+        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0:  # 33% No pitch shift bc it's really hard
             random_pitch = random.randrange(
                 self.PITCH_SEMITONE_RANGE.start,
                 self.PITCH_SEMITONE_RANGE.stop,
@@ -113,13 +116,14 @@ class GameEngine:
             self.play_target_audio()
 
     @staticmethod
-    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0) -> AudioSample:
+    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION,
+                           offset: float = 0.0) -> AudioSample:
         try:
             sample = AudioSample.from_file(
                 filepath=components.original_sound_path,
                 max_duration=duration,
-                volume = 0.5,
-                offset = offset,
+                volume=0.5,
+                offset=offset,
             )
         except FileNotFoundError:
             print(f"File not found: {components.original_sound_path}")
