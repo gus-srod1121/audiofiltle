@@ -110,7 +110,7 @@ class GameEngine:
 
     def play_target_audio(self):
         if self.target_audio_sample is not None:
-            self.target_audio_sample.play()
+            self.target_audio_sample.play(False)
         else:
             self.target_audio_sample = self.build_audio_sample(self.target_audio_components)
             self.play_target_audio()

@@ -19,12 +19,17 @@ class UIButton(UIHoverable, UIClickable):
 
         self.theme = get_theme()
 
-        self.background = pygame.Surface(self.rect.size)
-        self.background.fill(self.theme["bg_normal"])
-
         self.label_text = text
         self.label = (ui_manager.get_font(self.theme["button_font_size"])
                       .render(self.label_text, True, color=self.theme["button_label_colour"]))
+
+        if self.rect.height < 0:
+            self.rect.height = self.label.get_height() + 2 * abs(self.rect.height + 1)
+        if self.rect.width < 0:
+            self.rect.width = self.label.get_width() + 2 * abs(self.rect.width + 1)
+
+        self.background = pygame.Surface(self.rect.size)
+        self.background.fill(self.theme["bg_normal"])
 
     def process(self, event: pygame.Event):
         UIElement.process(self, event)

@@ -12,18 +12,38 @@ def get_theme():
     return {
         "font_name": Assets.Fonts.FRANKLIN_NORMAL,
         "sysfont_name": "Arial",
-        "font_size": 18,
-        "h1_font_size": 36,
+
+        "font_size": 12,
+        "h1_font_size": 24,
+        "caption_font_size": 18,
         "title_font_size": 60,
         "button_font_size": 24,
 
         "button_label_colour": pygame.Color.from_hex("#0235ff"),
+        "contrast_colour": pygame.Color("#B0F3F5"),
 
         "bg_window": pygame.Color.from_hex("#eeffff"),
 
+        "bg_form": pygame.Color(140, 90, 21),
+
         "bg_normal": pygame.Color.from_hex("#90c3d5"),
         "bg_hover": pygame.Color.from_hex("#8fa0b2"),
-        "bg_active": pygame.Color.from_hex("#a0b0c0")
+        "bg_active": pygame.Color.from_hex("#a0b0c0"),
+
+        "slider_knob_size": 10,
+        "slider_knob_colour": pygame.Color(110, 100, 115),
+
+        "button_padding": 5,
+        "button_paddingx": 5,
+        "button_paddingy": 2,
+
+        "menu_button_paddingx": 20,
+        "menu_button_paddingy": 10,
+        "container_padding": 20,
+        "item_margins": 10,
+
+        "caption_value_offsetx": 5,
+        "caption_value_offsety": 8,
     }
 
 
@@ -54,6 +74,8 @@ class UIManager:
 
         self.elements: List[ui.element.UIElement] = []
 
+        self.event_cache = []
+
     def set_window(
             self,
             window: pygame.Surface,
@@ -64,12 +86,14 @@ class UIManager:
             self.win_size = window.get_rect()
 
     def update(self, *args, **kwargs):
-        pass
+        self.event_cache.clear()
 
     def process_events(self, event: pygame.Event):
+        if event in self.event_cache: return
+        self.event_cache.append(event)
         for element in self.elements:
             element.process(event)
 
     def draw_ui(self):
         for element in self.elements:
-            element.draw(self.window)
+            element.draw(element.container if element.container else self.window)
