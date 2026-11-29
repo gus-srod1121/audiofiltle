@@ -5,6 +5,7 @@ from game_client import game_state, ui
 from game_client import scenes
 from game_client.game_state import GameState
 from game_client.scene import Scene
+from game_client.scenes.results_scene import ResultsScene
 from game_client.ui import ui_manager
 from game_engine import GameGuessComponents
 
@@ -35,9 +36,6 @@ class GameScene(Scene):
         self.init_ui(state)
         pygame.time.set_timer(GameScene.ON_ENTER_EVENT, GameScene.ON_ENTER_DELAY, 1)
 
-    def process(self, state: GameState):
-        super().process(state)
-
     def handle_event(self, state: GameState, event: pygame.Event):
         super().handle_event(state, event)
         if event.type == pygame.KEYDOWN:
@@ -51,13 +49,7 @@ class GameScene(Scene):
 
         if event.type == ui.UI_PRESSED:
             if event.element == self.submit_guess_button:
-                guess = GameGuessComponents(
-                    self.og_sound_getter.get_value(),
-                    self.pass_filter_getter.get_value(),
-                    self.cutoff_freq_getter.get_value(),
-                    self.convolution_sounds_getter.get_value()
-                )
-                print(state.engine.submit_guess(guess))
+                self._on_guess(state)
 
     def display(self, state: GameState):
         state.game_window_surface.blit(self.background, game_client.ORIGIN_POS)
@@ -65,6 +57,25 @@ class GameScene(Scene):
         state.ui_manager.draw_ui()
 
     # --- End ---
+
+    # --- Game ---
+    def _on_guess(self, state: GameState):
+        guess = GameGuessComponents(
+            self.og_sound_getter.get_value(),
+            self.pass_filter_getter.get_value(),
+            self.cutoff_freq_getter.get_value(),
+            self.convolution_sounds_getter.get_value()
+        )
+        game_result = state.engine.submit_guess(guess)
+        state.game_results.append(
+            {
+                "guess": guess,
+                "result": game_result
+            }
+        )
+        state.switch_scene(ResultsScene(state))
+
+    # -- End ---
 
     # --- UI ---
 
