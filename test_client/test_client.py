@@ -9,8 +9,8 @@ class TestClient:
             "Easy (Pass Filter only)",
             GameDifficulty(
                 pf=True,
-                cv=False,
                 fc=False,
+                cv=False,
                 ps=False,
             ),
         ),
@@ -18,8 +18,8 @@ class TestClient:
             "Medium (Pass Filter + Convolution)",
             GameDifficulty(
                 pf=True,
-                cv=True,
                 fc=True,
+                cv=True,
                 ps=False,
             ),
         ),
@@ -27,8 +27,8 @@ class TestClient:
             "Hard (Pitch Shift + Convolution)",
             GameDifficulty(
                 pf=False,
-                cv=True,
                 fc=False,
+                cv=True,
                 ps=True,
             ),
         ),
@@ -36,8 +36,8 @@ class TestClient:
             "Really Hard (Pitch Shift + Pass Filter)",
             GameDifficulty(
                 pf=True,
-                cv=False,
                 fc=True,
+                cv=False,
                 ps=True,
             ),
         ),
@@ -45,8 +45,8 @@ class TestClient:
             "IMPOSSIBLE (All Enabled)",
             GameDifficulty(
                 pf=True,
-                cv=True,
                 fc=True,
+                cv=True,
                 ps=True,
             ),
         ),
@@ -107,7 +107,7 @@ class TestClient:
             return None, None
 
         if not self.game.difficulty.allow_guessing_cutoff:
-            return selected, self.game.DEFAULT_CUTOFF_FREQ
+            return selected, None
 
         low_hz, high_hz = self.game.RAND_CUTOFF_FREQ_RANGE
         step_hz = self.game.CUTOFF_FREQ_STEP
@@ -231,9 +231,7 @@ class TestClient:
             print("Playing target audio...")
             game.play_target_audio()
 
-            guess = GameGuessComponents()
-            if not difficulty.allow_guessing_cutoff:
-                guess.cutoff_frequency = game.DEFAULT_CUTOFF_FREQ
+            guess = GameGuessComponents(cutoff_frequency=None)
 
             while game.is_running:
                 print(f"\nAttempts remaining: {game.attempts_left}")
