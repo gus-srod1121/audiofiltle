@@ -179,7 +179,10 @@ class GameEngine:
         sound_match = guess.original_sound_path == self.target_audio_components.original_sound_path
 
         # Match pass filter
-        pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
+        if self.difficulty.allow_pass_filter:
+            pass_filter_match = guess.pass_filter_type == self.target_audio_components.pass_filter_type
+        else:
+            pass_filter_match = True
 
         # Match cutoff frequency
         if self.target_audio_components.cutoff_frequency is not None:
@@ -194,11 +197,17 @@ class GameEngine:
             cutoff_frequency_match = True
 
         # Match convolution
-        convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
+        if self.difficulty.allow_convolution:
+            convolution_match = guess.convolution_sound_path == self.target_audio_components.convolution_sound_path
+        else:
+            convolution_match = True
 
         # Match pitch
-        target_pitch = self.target_audio_components.pitch_semitones
-        pitch_match = abs(guess.pitch_semitones - target_pitch) <= self.PITCH_TOLERANCE
+        if self.difficulty.allow_pitch_shifts:
+            target_pitch = self.target_audio_components.pitch_semitones
+            pitch_match = abs(guess.pitch_semitones - target_pitch) <= self.PITCH_TOLERANCE
+        else:
+            pitch_match = True
 
         all_match = (
                 sound_match
