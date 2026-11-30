@@ -116,7 +116,7 @@ class GameEngine:
 
     @staticmethod
     def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0,
-                           volume: float = 0.5) -> AudioSample:
+                           volume: float = 1.0) -> AudioSample:
         try:
             sample = AudioSample.from_file(
                 filepath=components.original_sound_path,
