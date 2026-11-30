@@ -7,6 +7,7 @@ from game_client.game_state import GameState
 from game_client.scene import Scene
 from game_client.scenes.results_scene import ResultsScene
 from game_client.ui import ui_manager
+from game_client.ui.ui_resources import UIResources
 from game_engine import GameGuessComponents, GameEngine
 from graph import frequency_domain_surface
 
@@ -35,11 +36,11 @@ class GameScene(Scene):
         self.cutoff_freq_getter: ui.elements.UISlider | None = None
         self.pitch_shift_getter: ui.elements.UISlider | None = None
         self.convolution_sounds_getter: ui.elements.UISlideshowMenu | None = None
-        self.submit_guess_button: ui.elements.UIButton
+        self.submit_guess_button: ui.elements.UIImageButton
 
         self.my_graph_image: ui.elements.UIImage
-        self.my_audio_button: ui.elements.UIButton
-        self.correct_audio_button: ui.elements.UIButton
+        self.my_audio_button: ui.elements.UIImageButton
+        self.correct_audio_button: ui.elements.UIImageButton
 
     # --- Scene Processing ---
 
@@ -190,11 +191,16 @@ class GameScene(Scene):
 
         # Play My Audio Button
         btn_container_rect = main_rect.copy()
-        btn_container_rect.top = my_graph_rect.bottom + theme["item_margins"]
+        btn_container_rect.height = game_client.GAME_WINDOW_HEIGHT - my_graph_rect.bottom
+        btn_container_rect.top = my_graph_rect.bottom
 
         my_btn_rect = btn_container_rect.copy()
-        my_btn_rect.size = (-1, -1)
-        self.my_audio_button = ui.elements.UIButton(
+        my_btn_rect.size = ui_manager.get_scaled_button(UIResources.LongRoundedButton.UP).size
+        print(my_btn_rect.size)
+        self.my_audio_button = ui.elements.UIImageButton(
+            button_up=UIResources.LongRoundedButton.UP,
+            button_hovered=UIResources.LongRoundedButton.HOVERED,
+            button_active=UIResources.LongRoundedButton.ACTIVE,
             text="Play Yours",
             rect=my_btn_rect,
             use_rect=True,
@@ -205,8 +211,11 @@ class GameScene(Scene):
         # Play Correct Audio Button
 
         correct_btn_rect = btn_container_rect.copy()
-        correct_btn_rect.size = (-1, -1)
-        self.correct_audio_button = ui.elements.UIButton(
+        correct_btn_rect.size = ui_manager.get_scaled_button(UIResources.LongRoundedButton.UP).size
+        self.correct_audio_button = ui.elements.UIImageButton(
+            button_up=UIResources.LongRoundedButton.UP,
+            button_hovered=UIResources.LongRoundedButton.HOVERED,
+            button_active=UIResources.LongRoundedButton.ACTIVE,
             text="Play Target",
             rect=correct_btn_rect,
             use_rect=True,
@@ -214,16 +223,20 @@ class GameScene(Scene):
         )
         correct_btn_rect.right = btn_container_rect.right - theme["container_padding"]
 
+        # Submit Button
         form_rect = btn_container_rect.copy()
-        form_rect.size = (btn_container_rect.width - 2 * theme["container_padding"], -1)
-        form_rect.top = correct_btn_rect.bottom + theme["item_margins"]
-        self.submit_guess_button = ui.elements.UIButton(
+        form_rect.size = ui_manager.get_scaled_button(UIResources.LongRoundedButton.UP, 1.1).size
+        self.submit_guess_button = ui.elements.UIImageButton(
+            button_up=UIResources.LongRoundedButton.UP,
+            button_hovered=UIResources.LongRoundedButton.HOVERED,
+            button_active=UIResources.LongRoundedButton.ACTIVE,
             text="SUBMIT GUESS",
             use_rect=True,
             rect=form_rect,
             manager=state.ui_manager
         )
         form_rect.centerx = btn_container_rect.centerx
+        form_rect.bottom = btn_container_rect.bottom
 
     def init_form(self, state):
         ui_state: ui_manager.UIManager = state.ui_manager

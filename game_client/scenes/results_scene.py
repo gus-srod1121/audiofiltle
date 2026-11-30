@@ -5,7 +5,8 @@ import pygame
 from game_client import game_state, ui, GAME_WINDOW_WIDTH, GAME_WINDOW_SIZE, ORIGIN_POS, GAME_WINDOW_HEIGHT
 from game_client.scene import Scene
 from game_client.scenes import game_scene, main_menu
-from game_client.ui.ui_manager import get_theme
+from game_client.ui.ui_manager import get_theme, get_scaled_button
+from game_client.ui.ui_resources import UIResources
 from game_engine import GameGuessComponents
 
 
@@ -59,9 +60,13 @@ class ResultsScene(Scene):
 
         # Replay
         button_rect = main_rect.copy()
-        button_rect.size = (-theme["menu_button_paddingx"], -theme["menu_button_paddingy"])
-        button_rect.top = main_rect.bottom + theme["item_margins"]
-        self.replay_button = ui.elements.UIButton(
+        # button_rect.size = (-theme["menu_button_paddingx"], -theme["menu_button_paddingy"])
+        button_rect.size = get_scaled_button(UIResources.LongRoundedButton.UP, 1.2).size
+        button_rect.top = main_rect.bottom
+        self.replay_button = ui.elements.UIImageButton(
+            button_up=UIResources.LongRoundedButton.UP,
+            button_hovered=UIResources.LongRoundedButton.HOVERED,
+            button_active=UIResources.LongRoundedButton.ACTIVE,
             text="Play Again",
             manager=state.ui_manager,
             rect=button_rect,
@@ -70,9 +75,13 @@ class ResultsScene(Scene):
 
         # Main Menu
         menu_button_rect = button_rect.copy()
-        menu_button_rect.size = (-theme["menu_button_paddingx"], -theme["menu_button_paddingy"])
-        menu_button_rect.top = button_rect.bottom + theme["item_margins"]
-        self.main_menu_button = ui.elements.UIButton(
+        # menu_button_rect.size = (-theme["menu_button_paddingx"], -theme["menu_button_paddingy"])
+        button_rect.size = get_scaled_button(UIResources.LongRoundedButton.UP, 1.2).size
+        menu_button_rect.top = button_rect.centery + 2* theme["item_margins"]
+        self.main_menu_button = ui.elements.UIImageButton(
+            button_up=UIResources.LongRoundedButton.UP,
+            button_hovered=UIResources.LongRoundedButton.HOVERED,
+            button_active=UIResources.LongRoundedButton.ACTIVE,
             text="Back to Main Menu",
             manager=state.ui_manager,
             rect=menu_button_rect,

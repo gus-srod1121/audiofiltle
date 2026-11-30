@@ -3,9 +3,11 @@ from typing import Iterable, Any, Tuple
 
 import pygame
 
+from assets import Assets
 from game_client import ui
 from game_client.ui.elements import UILabel, UIData
 from game_client.ui.ui_manager import get_theme
+from game_client.ui.ui_resources import UIResources
 
 
 class UISlideshowMenu(UIData):
@@ -33,13 +35,16 @@ class UISlideshowMenu(UIData):
         )
 
         # Left Button
-        self.left_button = ui.elements.UIButton(
+        self.left_button = ui.elements.UIImageButton(
+            button_up=UIResources.SquareRoundedButton.UP,
+            button_hovered=UIResources.SquareRoundedButton.HOVERED,
+            button_active=UIResources.SquareRoundedButton.ACTIVE,
             text=" < ",
             rect=pygame.Rect(
                 self.label.rect.left + self.theme["caption_value_offsetx"],
                 self.label.rect.bottom + self.theme["caption_value_offsety"],
-                -self.theme["button_paddingx"],
-                -self.theme["button_paddingy"]
+                self.theme["button_size"],
+                self.theme["button_size"]
             ),
             use_rect=True,
             manager=self
@@ -62,13 +67,16 @@ class UISlideshowMenu(UIData):
         self.option_label.set_text(self.options[0][0])
 
         # Right Button
-        self.right_button = ui.elements.UIButton(
+        self.right_button = ui.elements.UIImageButton(
+            button_up=UIResources.SquareRoundedButton.UP,
+            button_hovered=UIResources.SquareRoundedButton.HOVERED,
+            button_active=UIResources.SquareRoundedButton.ACTIVE,
             text=" > ",
             rect=pygame.Rect(
                 self.option_label.rect.right + self.theme["item_margins"],
                 self.label.rect.bottom + self.theme["caption_value_offsety"],
-                -self.theme["button_paddingx"],
-                -self.theme["button_paddingy"]
+                self.theme["button_size"],
+                self.theme["button_size"]
             ),
             use_rect=True,
             manager=self
