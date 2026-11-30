@@ -116,10 +116,17 @@ class UISlider(UIData, UIClickable, UIHoverable):
             element.draw(surface)
 
     def set_value(self):
+        event_values = {
+            "element": self,
+            "old": self.slider_percent,
+            "new": None
+        }
         self.value_label.set_text(self._get_str_value())
         self.slider_percent = (
                 (self.slider_knob.rect.left - self.slider_knob.constrain.left) /
                 (self.slider_knob.constrain.width - self.slider_knob.rect.width))
+        event_values["new"] = self.slider_percent
+        pygame.event.post(pygame.Event(ui.UI_VALUE_CHANGED, event_values))
 
     def get_value(self):
         return round(self.slider_percent * self._distance + self.range[0], self.round_to)
