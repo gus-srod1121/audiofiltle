@@ -14,8 +14,8 @@ from graph import frequency_domain_surface
 
 
 class GameScene(Scene):
-    GRAPH_SAMPLES_DURATION = 5.0
-    GRAPH_MAX_FREQUENCY = 8000
+    GRAPH_MAX_FREQUENCY = 6000
+    GRAPH_MIN_DB = -70
     VOLUME = 1
 
     ON_ENTER_EVENT = pygame.event.custom_type()
@@ -101,7 +101,6 @@ class GameScene(Scene):
     def _get_my_sample(self, state: GameState):
         return state.engine.build_audio_sample(
             self._get_guess(state),
-            duration=GameScene.GRAPH_SAMPLES_DURATION,
             volume=GameScene.VOLUME,
 
         )
@@ -123,7 +122,11 @@ class GameScene(Scene):
         )
 
     def _get_my_graph_image(self, state):
-        return frequency_domain_surface(self._get_my_sample(state), max_freq=GameScene.GRAPH_MAX_FREQUENCY)
+        return frequency_domain_surface(
+            self._get_my_sample(state),
+            max_freq=GameScene.GRAPH_MAX_FREQUENCY,
+            min_db=GameScene.GRAPH_MIN_DB
+        )
 
     def _replay_my_audio(self, state: GameState):
         state.engine.play_audio_sample(self._get_my_sample(state))
