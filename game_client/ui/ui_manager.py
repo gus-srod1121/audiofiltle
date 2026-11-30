@@ -5,7 +5,8 @@ from pygame import Font
 from pygame.sysfont import SysFont
 
 from assets import Assets
-from game_client import ui
+from game_client import ui, GAME_WINDOW_WIDTH
+from game_client.ui.ui_resources import init_ui_resources, UIResources
 
 
 def get_theme():
@@ -39,6 +40,7 @@ def get_theme():
         "button_padding": 5,
         "button_paddingx": 5,
         "button_paddingy": 2,
+        "button_size": 30,
 
         "menu_button_paddingx": 20,
         "menu_button_paddingy": 10,
@@ -62,7 +64,11 @@ def get_font(
 def get_centered_pos(inner: pygame.Rect, container: pygame.Rect):
     return container.centerx - inner.width / 2, container.centery - inner.height / 2
 
-def create_next_element(element_factory: Callable[[object, GameState, pygame.Rect], pygame.Rect]):
+def get_scaled_button(button: pygame.Surface, scale: float = 1):
+    factor = button.width // GAME_WINDOW_WIDTH * 0.15 * scale
+    return pygame.transform.scale_by(UIResources.LongRoundedButton.UP, factor)
+
+def create_next_element(element_factory: Callable[[object, Any, pygame.Rect], pygame.Rect]):
     def wrapper(self, state, form_rect: pygame.Rect):
         prev_rect = form_rect
         _form_rect = prev_rect.copy()
@@ -106,6 +112,7 @@ class UIManager:
         self.window = window
         if window_rect is None:
             self.win_size = window.get_rect()
+        init_ui_resources()
 
     def update(self, *args, **kwargs):
         self.event_cache.clear()

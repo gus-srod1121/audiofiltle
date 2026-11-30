@@ -37,12 +37,21 @@ class UIButton(UIHoverable, UIClickable):
         UIClickable.process(self, event)
 
         if event.type == ui.UI_HOVERED and event.element == self:
-            self.background.fill(self.theme["bg_hover"])
+            self.on_ui_hovered(event)
         elif event.type == ui.UI_EXIT_HOVERED and event.element == self:
-            self.background.fill(self.theme["bg_normal"])
+            self.on_ui_exit_hovered(event)
         elif event.type == ui.UI_PRESSED and event.element == self:
-            self.background.fill(self.theme["bg_active"])
+            self.on_ui_pressed(event)
 
     def draw(self, surface: pygame.Surface):
         surface.blit(self.background, self.rect)
         surface.blit(self.label, ui_manager.get_centered_pos(self.label.get_rect(), self.rect))
+
+    def on_ui_hovered(self, _: pygame.Event):
+        self.background.fill(self.theme["bg_hover"])
+
+    def on_ui_exit_hovered(self, _: pygame.Event):
+        self.background.fill(self.theme["bg_normal"])
+
+    def on_ui_pressed(self, _: pygame.Event):
+        self.background.fill(self.theme["bg_active"])
