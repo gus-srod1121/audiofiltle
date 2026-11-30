@@ -9,7 +9,7 @@ from game_client.game_state import GameState
 from game_client.scene import Scene
 from game_client.scenes.results_scene import ResultsScene
 from game_client.ui import ui_manager
-from game_engine import GameGuessComponents
+from game_engine import GameGuessComponents, GameEngine
 from graph import frequency_domain_surface
 
 
@@ -35,6 +35,7 @@ class GameScene(Scene):
         self.og_sound_getter: ui.elements.UISlideshowMenu
         self.pass_filter_getter: ui.elements.UISlideshowMenu
         self.cutoff_freq_getter: ui.elements.UISlider
+        self.pitch_shift_getter: ui.elements.UISlider
         self.convolution_sounds_getter: ui.elements.UISlideshowMenu
         self.submit_guess_button: ui.elements.UIButton
 
@@ -64,7 +65,7 @@ class GameScene(Scene):
             state.engine.play_target_audio()
 
         if event.type == ui.UI_VALUE_CHANGED:
-            if event.element == self.cutoff_freq_getter:
+            if event.element in (self.cutoff_freq_getter, self.pitch_shift_getter):
                 self.waiting_release = True
             else:
                 self._rebuild_my_graph(state)
@@ -95,7 +96,8 @@ class GameScene(Scene):
             self.og_sound_getter.get_value(),
             self.pass_filter_getter.get_value(),
             self.cutoff_freq_getter.get_value(),
-            self.convolution_sounds_getter.get_value()
+            self.convolution_sounds_getter.get_value(),
+            self.pitch_shift_getter.get_value()
         )
 
     def _get_my_sample(self, state: GameState):
@@ -224,7 +226,7 @@ class GameScene(Scene):
         theme = ui_manager.get_theme()
 
         # Guessing
-        form_rect = pygame.Rect(theme["container_padding"], 2 * theme["container_padding"], 100, 80)
+        form_rect = pygame.Rect(theme["container_padding"], 2 * theme["container_padding"], 100, 70)
 
         # OG Sounds
         options = state.engine.get_original_sound_options()
@@ -239,7 +241,7 @@ class GameScene(Scene):
 
         # Filter passes (Low, High)
         form_rect = form_rect.copy()
-        form_rect.top = form_rect.bottom + theme["item_margins"] // 2
+        form_rect.top = form_rect.bottom - theme["item_margins"]
         options = state.engine.get_pass_filter_options()
         self.pass_filter_getter = ui.elements.UISlideshowMenu(
             [
@@ -252,8 +254,9 @@ class GameScene(Scene):
         )
 
         # Cutoff Frequency
-        form_rect = form_rect.copy()
-        form_rect.top = form_rect.bottom + theme["item_margins"] // 2
+        prev_rect = form_rect
+        form_rect = prev_rect.copy()
+        form_rect.top = prev_rect.bottom
         slider_rect = form_rect.copy()
         slider_rect.height = 70
         self.cutoff_freq_getter = ui.elements.UISlider(
@@ -263,10 +266,12 @@ class GameScene(Scene):
             use_rect=True,
             manager=ui_state,
         )
+        form_rect.bottom = slider_rect.bottom + theme["item_margins"]
 
         # Convolution Sounds
-        form_rect = form_rect.copy()
-        form_rect.top = slider_rect.bottom + theme["item_margins"]
+        prev_rect = form_rect
+        form_rect = prev_rect.copy()
+        form_rect.top = prev_rect.bottom
         options = state.engine.get_convolution_options()
         self.convolution_sounds_getter = ui.elements.UISlideshowMenu(
             [
@@ -277,3 +282,20 @@ class GameScene(Scene):
             rect=form_rect,
             manager=ui_state
         )
+
+        # Pitch Shifting
+        prev_rect = form_rect
+        form_rect = prev_rect.copy()
+        form_rect.top = prev_rect.bottom
+        slider_rect = form_rect.copy()
+        slider_rect.height = 70
+        pitch_range = GameEngine.get_pitch_range()
+        pitch_range = (pitch_range[0], pitch_range[-1])
+        self.pitch_shift_getter = ui.elements.UISlider(
+            pitch_range,
+            f"Pitch: {list(pitch_range)}",
+            rect=slider_rect,
+            use_rect=True,
+            manager=ui_state,
+        )
+        form_rect.bottom = slider_rect.bottom + theme["item_margins"]

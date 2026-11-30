@@ -85,10 +85,8 @@ class ResultsScene(Scene):
 
     def _print_guess(self, state: game_state.GameState, guess: GameGuessComponents):
         theme = get_theme()
-        main_rect = pygame.Rect(
-            theme["container_padding"], theme["container_padding"],
-            GAME_WINDOW_WIDTH // 3, GAME_WINDOW_HEIGHT // 2.5
-        )
+        main_rect = ResultsScene.get_main_rect()
+        main_rect.top = theme["container_padding"]
 
         # Guess Box
         guess_background = pygame.Surface(main_rect.size)
@@ -110,9 +108,7 @@ class ResultsScene(Scene):
 
     def _print_answer(self, state: game_state.GameState, answer: GameGuessComponents):
         theme = get_theme()
-        main_rect = pygame.Rect(
-            theme["container_padding"], 0,
-            GAME_WINDOW_WIDTH // 3, GAME_WINDOW_HEIGHT // 2.5)
+        main_rect = ResultsScene.get_main_rect()
         main_rect.bottom = GAME_WINDOW_HEIGHT - theme["container_padding"]
 
         # Answer Box
@@ -158,4 +154,12 @@ class ResultsScene(Scene):
             "Pass Filter": "None" if guess.pass_filter_type is None else guess.pass_filter_type.name,
             "Cutoff Frequencies": "N/A" if guess.pass_filter_type is None else str(guess.cutoff_frequency),
             "Convolution Sound": "None" if guess.convolution_sound_path is None else guess.convolution_sound_path.name,
+            "Pitch Shift": "None" if guess.pitch_semitones is None else str(int(guess.pitch_semitones)),
         }
+
+    @staticmethod
+    def get_main_rect():
+        theme = get_theme()
+        return pygame.Rect(
+            theme["container_padding"], 0,
+            GAME_WINDOW_WIDTH // 2 - theme["container_padding"], GAME_WINDOW_HEIGHT // 2.3)

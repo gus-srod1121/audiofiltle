@@ -104,7 +104,8 @@ class GameEngine:
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
-            convolution_sound_path=random_convolution_choice
+            convolution_sound_path=random_convolution_choice,
+            pitch_semitones=random_pitch
         )
         return self.target_audio_components
 

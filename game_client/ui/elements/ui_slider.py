@@ -35,14 +35,14 @@ class UISlider(UIData, UIClickable, UIHoverable):
         self.theme = get_theme()
 
         # Label
-        caption_rect = pygame.Rect(*self.rect.topleft, self.rect.width, -1)
+        caption_rect = pygame.Rect(*self.rect.topleft, -1, -1)
         self.label = ui.elements.UILabel(
             label_text,
             self.theme["caption_font_size"],
             rect=caption_rect,
             manager=self
         )
-        self.label.rect.left = self.rect.centerx
+        self.label.rect.left = self.rect.left
 
         # Background
         self.slider_rect = pygame.Rect(0, 0, self.rect.width, 40)
