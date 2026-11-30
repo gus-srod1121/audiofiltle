@@ -1,8 +1,19 @@
+"""Difficulty configurations and presets for the game"""
+
 from dataclasses import dataclass
 
 
 @dataclass
 class GameDifficulty:
+    """A configuration of flags for a difficulty level. Flags not enabled will be ignored during submission.
+
+    Attributes:
+        label: The name of the difficulty level
+        allow_pass_filter: Whether the pass filter is allowed
+        allow_guessing_cutoff: Whether the guessing cutoff is allowed
+        allow_convolution: Whether convolution is allowed
+        allow_pitch_shifts: Whether pitch shifts are allowed
+    """
     label: str
     allow_pass_filter: bool = True
     allow_guessing_cutoff: bool = True
@@ -12,6 +23,9 @@ class GameDifficulty:
 
 @dataclass(frozen=True)
 class DifficultyPresets:
+    """
+    Contains the difficulty presets
+    """
     BABY_EASY: GameDifficulty
     EASY: GameDifficulty
     MEDIUM: GameDifficulty
