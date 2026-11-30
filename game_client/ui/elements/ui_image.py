@@ -8,7 +8,7 @@ from game_client.ui.elements.ui_interfaces import UIElement
 from game_client.ui.ui_manager import get_theme
 
 
-class UILabel(UIElement):
+class UIImage(UIElement):
     def __init__(
             self,
             image: pygame.Surface,
