@@ -3,6 +3,7 @@ from pathlib import Path
 
 from audio import AudioFilter
 
+
 @dataclass
 class GameGuessComponents:
     original_sound_path: Path | str | None = None
@@ -27,15 +28,4 @@ class GameGuessComponents:
             f"Cutoff Frequency: {self.cutoff_frequency}\n"
             f"Convolution Sound: {self.convolution_sound_path}\n"
             f"Pitch Semitones: {self.pitch_semitones}"
-        )
-
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, GameGuessComponents):
-            return NotImplemented
-
-        return (
-            self.original_sound_path == other.original_sound_path
-            and self.pass_filter_type == other.pass_filter_type
-            and self.cutoff_frequency == other.cutoff_frequency
-            and self.convolution_sound_path == other.convolution_sound_path
         )
