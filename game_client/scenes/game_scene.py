@@ -92,6 +92,74 @@ class GameScene(Scene):
             manager=ui_state
         )
 
+    def init_graphs(self, state: GameState):
+        theme = ui_manager.get_theme()
+        main_rect = pygame.Rect(
+            0, 2 * theme["container_padding"],
+               game_client.GAME_WINDOW_WIDTH // 2, -theme["item_margins"])
+
+        # Title
+        ui.elements.UILabel(
+            "Your Creation",
+            size=theme["h1_font_size"],
+            rect=main_rect,
+            manager=state.ui_manager
+        )
+        main_rect.centerx = 3 * game_client.GAME_WINDOW_WIDTH // 4 - theme["container_padding"]
+
+        # Graph
+        my_graph_rect = main_rect.copy()
+        image = self._get_my_graph_image(state)
+        img_aspect = image.width / image.height
+        img_width = my_graph_rect.width - theme["item_margins"]
+        img_height = img_width // img_aspect
+        my_graph_rect.height = img_height
+        self.my_graph_image = ui.elements.UIImage(
+            image=image,
+            size=(img_width, img_height),
+            rect=my_graph_rect,
+            manager=state.ui_manager
+        )
+        my_graph_rect.top = main_rect.bottom + theme["item_margins"]
+        my_graph_rect.centerx = main_rect.centerx
+
+        # Play My Audio Button
+        btn_container_rect = main_rect.copy()
+        btn_container_rect.top = my_graph_rect.bottom + theme["item_margins"]
+
+        my_btn_rect = btn_container_rect.copy()
+        my_btn_rect.size = (-1, -1)
+        self.my_audio_button = ui.elements.UIButton(
+            text="Play Yours",
+            rect=my_btn_rect,
+            use_rect=True,
+            manager=state.ui_manager
+        )
+        my_btn_rect.left = btn_container_rect.left + theme["container_padding"]
+
+        # Play Correct Audio Button
+
+        correct_btn_rect = btn_container_rect.copy()
+        correct_btn_rect.size = (-1, -1)
+        self.correct_audio_button = ui.elements.UIButton(
+            text="Play Target",
+            rect=correct_btn_rect,
+            use_rect=True,
+            manager=state.ui_manager
+        )
+        correct_btn_rect.right = btn_container_rect.right - theme["container_padding"]
+
+        form_rect = btn_container_rect.copy()
+        form_rect.size = (btn_container_rect.width - 2 * theme["container_padding"], -1)
+        form_rect.top = correct_btn_rect.bottom + theme["item_margins"]
+        self.submit_guess_button = ui.elements.UIButton(
+            text="SUBMIT GUESS",
+            use_rect=True,
+            rect=form_rect,
+            manager=state.ui_manager
+        )
+        form_rect.centerx = btn_container_rect.centerx
+
     def init_form(self, state):
         ui_state: ui_manager.UIManager = state.ui_manager
         theme = ui_manager.get_theme()
