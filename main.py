@@ -1,4 +1,5 @@
-from game_client import scenes
+import sys
+
 from game_client.game_manager import GameManager
 from game_client.scenes import SCENES
 
@@ -8,17 +9,24 @@ from audio import AudioFilter
 from assets import Assets
 
 
-def main():
+def main(args):
     game: GameManager = GameManager()
     game.init()
-    game.run(scenes.SCENES.MAIN_MENU)
-    # game.run(scenes.SCENES.GAME_SCENE_PLAYING)
-    # game.run(scenes.SCENES.PAGE_NOT_FOUND)
-    # game.run()
+    print(args)
+    if len(args) == 1:
+        game.run()
+    else:
+        match int(args[1]):
+            case 0:
+                game.run(SCENES.PAGE_NOT_FOUND)
+            case 1:
+                game.run(SCENES.MAIN_MENU)
+            case 2:
+                game.run(SCENES.GAME_SCENE_PLAYING)
 
     # client = TestClient()
     # client.run_game()
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv)

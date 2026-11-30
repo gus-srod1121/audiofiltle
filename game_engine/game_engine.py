@@ -1,5 +1,6 @@
-from .game_difficulty import GameDifficulty
+from . import game_difficulty
 from .game_guess_components import GameGuessComponents
+from .game_difficulty import GameDifficulty, DifficultyPresets
 
 import random
 from enum import Enum
@@ -12,6 +13,7 @@ class GameStatus(Enum):
     WON = 1
     LOST = 2
 
+
 class GameEngine:
     MAX_ATTEMPTS = 2
     CLIP_DURATION = 5.0
@@ -22,7 +24,7 @@ class GameEngine:
     PITCH_SEMITONE_RANGE = range(-12, 13)
     PITCH_TOLERANCE = 4
 
-    DEFAULT_DIFFICULTY = GameDifficulty(True, True, False, False)
+    DEFAULT_DIFFICULTY = DifficultyPresets.MEDIUM
     DEFAULT_CUTOFF_FREQ = 880
 
     def __init__(self, difficulty: GameDifficulty | None = None):
@@ -33,8 +35,8 @@ class GameEngine:
         self.attempts_left = 0
         self.won = False
 
-        self.difficulty = difficulty if difficulty is not None else GameDifficulty()
         self.target_audio_components = GameGuessComponents()
+        self.difficulty = difficulty or GameEngine.DEFAULT_DIFFICULTY
 
     # region Getters
     @staticmethod
@@ -55,12 +57,14 @@ class GameEngine:
     @staticmethod
     def get_pitch_range():
         return GameEngine.PITCH_SEMITONE_RANGE
-    #endregion
+
+    # endregion
 
     # region Setters
     def set_difficulty(self, difficulty: GameDifficulty):
         """Sets the difficulty of the game"""
         self.difficulty = difficulty
+
     # endregion
 
     def generate_random_target_game_audio(self):
@@ -88,7 +92,7 @@ class GameEngine:
         else:
             random_convolution_choice = None
 
-        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0: # 33% No pitch shift bc it's really hard
+        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0:  # 33% No pitch shift bc it's really hard
             random_pitch = random.randrange(
                 self.PITCH_SEMITONE_RANGE.start,
                 self.PITCH_SEMITONE_RANGE.stop,
@@ -100,26 +104,26 @@ class GameEngine:
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
-            convolution_sound_path=random_convolution_choice,
-            pitch_semitones=random_pitch,
+            convolution_sound_path=random_convolution_choice
         )
         return self.target_audio_components
 
     def play_target_audio(self):
         if self.target_audio_sample is not None:
-            self.target_audio_sample.play()
+            self.target_audio_sample.play(False)
         else:
             self.target_audio_sample = self.build_audio_sample(self.target_audio_components)
             self.play_target_audio()
 
     @staticmethod
-    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0) -> AudioSample:
+    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0,
+                           volume: float = 1.0) -> AudioSample:
         try:
             sample = AudioSample.from_file(
                 filepath=components.original_sound_path,
                 max_duration=duration,
-                volume = 0.5,
-                offset = offset,
+                volume=volume,
+                offset=offset,
             )
         except FileNotFoundError:
             print(f"File not found: {components.original_sound_path}")
@@ -149,7 +153,7 @@ class GameEngine:
     @staticmethod
     def play_audio_sample(sample: AudioSample):
         if sample is not None:
-            sample.play()
+            sample.play(False)
 
     def start_game(self):
         self.is_running = True
@@ -169,9 +173,13 @@ class GameEngine:
         self.stop_game()
         self.start_game()
 
+    def cheat_win(self):
+        """Straight up submits the target audio"""
+        self.submit_guess(self.target_audio_components)
+
     def submit_guess(self, guess: GameGuessComponents):
         if not self.is_running:
-            raise RuntimeError("Game is not running")
+            print("Warning: Submitting guess when game is not running")
 
         self.attempts_left -= 1
 
