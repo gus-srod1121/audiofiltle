@@ -1,5 +1,5 @@
 from enum import Enum, auto
-from typing import Any
+from typing import Any, Dict, List
 
 import pygame.display
 
@@ -50,6 +50,9 @@ class GameState:
         # Scene
         self.scene: game_client.scene.Scene
 
+        # Game Score
+        self.game_results: List[Dict[str, Any]] = []
+
     def set_window(self, width=game_client.GAME_WINDOW_WIDTH, height=game_client.GAME_WINDOW_HEIGHT):
         self.game_window_surface = pygame.display.set_mode((width, height))
         self.ui_manager.set_window(self.game_window_surface, pygame.Rect(0, 0, width, height))
@@ -67,3 +70,6 @@ class GameState:
     def quit(self):
         self.scene.exit(self)
         pygame.event.post(pygame.Event(pygame.QUIT))
+
+    def get_game_result(self):
+        return None if len(self.game_results) == 0 else self.game_results[-1]

@@ -27,11 +27,24 @@ class NullScene(Scene):
             rect=main_rect)
         button_rect = main_rect.copy()
         button_rect.top += 100
+        button_rect.size = [-get_theme()["button_padding"] for _ in range(2)]
         self.button = ui.elements.UIButton(
             text="Back to Home",
             manager=state.ui_manager,
             rect=button_rect,
             use_rect=True)
+
+        slider_rect = pygame.Rect(50, 50, 100, 40)
+        slider_rect.height = 20
+        surf = pygame.Surface(slider_rect.size)
+        surf.fill(pygame.Color(0,0,0))
+        self.cutoff_freq_getter = ui.elements.UIPickableSurface(
+            surf,
+            constrain=slider_rect.copy().scale_by(10),
+            rect=slider_rect,
+            use_rect=True,
+            manager=state.ui_manager
+        )
 
     def process(self, state: game_state.GameState):
         super().process(state)
