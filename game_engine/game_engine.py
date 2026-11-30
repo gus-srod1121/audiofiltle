@@ -131,9 +131,13 @@ class GameEngine:
         self.stop_game()
         self.start_game()
 
+    def cheat_win(self):
+        """Straight up submits the target audio"""
+        self.submit_guess(self.target_audio_components)
+
     def submit_guess(self, guess: GameGuessComponents):
         if not self.is_running:
-            raise RuntimeError("Game is not running")
+            print("Warning: Submitting guess when game is not running")
 
         self.attempts_left -= 1
 
