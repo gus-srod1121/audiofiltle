@@ -35,6 +35,7 @@ class GameEngine:
         self.won = False
 
         self.target_audio_components = GameGuessComponents()
+        self.difficulty = difficulty or GameEngine.DEFAULT_DIFFICULTY
 
     # region Getters
     @staticmethod
