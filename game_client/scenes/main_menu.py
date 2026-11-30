@@ -15,6 +15,7 @@ class MainMenuScene(scene.Scene):
 
         # UI
         self.start_button: ui.elements.UIButton
+        self.settings_button: ui.elements.UIButton
         self.quit_button: ui.elements.UIButton
 
     def enter(self, state: game_state.GameState):
@@ -22,7 +23,7 @@ class MainMenuScene(scene.Scene):
         theme = get_theme()
         main_rect = pygame.Rect(
             theme["container_padding"] * 2,
-            game_client.GAME_WINDOW_HEIGHT // 2,
+            game_client.GAME_WINDOW_HEIGHT // 3,
             -1,
             -1)
 
@@ -45,6 +46,14 @@ class MainMenuScene(scene.Scene):
 
         button_rect = button_rect.copy()
         button_rect.top = button_rect.bottom + theme["item_margins"]
+        self.settings_button = ui.elements.UIButton(
+            text="Settings",
+            manager=state.ui_manager,
+            rect=button_rect,
+            use_rect=True)
+
+        button_rect = button_rect.copy()
+        button_rect.top = button_rect.bottom + theme["item_margins"]
         self.quit_button = ui.elements.UIButton(
             text="Quit",
             manager=state.ui_manager,
@@ -59,6 +68,8 @@ class MainMenuScene(scene.Scene):
             match event.element:
                 case self.start_button:
                     state.switch_scene(game_client.scenes.SCENES.GAME_SCENE_PLAYING(state))
+                case self.settings_button:
+                    state.switch_scene(game_client.scenes.SCENES.SETTINGS(state))
                 case self.quit_button:
                     state.quit()
 

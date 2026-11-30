@@ -23,6 +23,8 @@ def main(args):
                 game.run(SCENES.MAIN_MENU)
             case 2:
                 game.run(SCENES.GAME_SCENE_PLAYING)
+            case 3:
+                game.run(SCENES.SETTINGS)
 
     # client = TestClient()
     # client.run_game()

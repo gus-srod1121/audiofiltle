@@ -8,13 +8,14 @@ from game_client.ui.ui_manager import get_theme
 
 
 class UISlider(UIData, UIClickable, UIHoverable):
-    CHANGE_THRESHOLD = 0.05
+    CHANGE_THRESHOLD = 0.01
 
     def __init__(
             self,
             values_range: Tuple[float, float] = (0, 1),
             label_text: str = "",
             round_to: int = 1,
+            suffix: str = "",
             **kwargs
     ):
         UIData.__init__(self, kwargs.get("manager"), kwargs.get("rect"))
@@ -26,6 +27,7 @@ class UISlider(UIData, UIClickable, UIHoverable):
         self._distance = self.range[1] - self.range[0]
 
         self.round_to = round_to
+        self.suffix = suffix
 
         # State
         self.slider_percent = 0.5
@@ -35,14 +37,14 @@ class UISlider(UIData, UIClickable, UIHoverable):
         self.theme = get_theme()
 
         # Label
-        caption_rect = pygame.Rect(*self.rect.topleft, self.rect.width, -1)
+        caption_rect = pygame.Rect(*self.rect.topleft, -1, -1)
         self.label = ui.elements.UILabel(
             label_text,
             self.theme["caption_font_size"],
             rect=caption_rect,
             manager=self
         )
-        self.label.rect.left = self.rect.centerx
+        self.label.rect.left = self.rect.left
 
         # Background
         self.slider_rect = pygame.Rect(0, 0, self.rect.width, 40)
@@ -138,4 +140,4 @@ class UISlider(UIData, UIClickable, UIHoverable):
                 self.slider_knob.constrain.width - self.slider_knob.rect.width)
 
     def _get_str_value(self):
-        return str(self.get_value()) + " Hz"
+        return str(self.get_value()) + f" {self.suffix}" if self.suffix != "" else str(self.get_value())

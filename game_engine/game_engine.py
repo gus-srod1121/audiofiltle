@@ -92,7 +92,7 @@ class GameEngine:
         else:
             random_convolution_choice = None
 
-        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0:  # 33% No pitch shift bc it's really hard
+        if self.difficulty.allow_pitch_shifts:
             random_pitch = random.randrange(
                 self.PITCH_SEMITONE_RANGE.start,
                 self.PITCH_SEMITONE_RANGE.stop,
@@ -104,7 +104,8 @@ class GameEngine:
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
-            convolution_sound_path=random_convolution_choice
+            convolution_sound_path=random_convolution_choice,
+            pitch_semitones=random_pitch
         )
         return self.target_audio_components
 
