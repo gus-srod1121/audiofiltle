@@ -92,7 +92,7 @@ class GameEngine:
         else:
             random_convolution_choice = None
 
-        if self.difficulty.allow_pitch_shifts and random.randint(0, 2) != 0:  # 33% No pitch shift bc it's really hard
+        if self.difficulty.allow_pitch_shifts:
             random_pitch = random.randrange(
                 self.PITCH_SEMITONE_RANGE.start,
                 self.PITCH_SEMITONE_RANGE.stop,
