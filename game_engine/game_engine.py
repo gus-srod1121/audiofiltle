@@ -1,5 +1,6 @@
+from . import game_difficulty
 from .game_guess_components import GameGuessComponents
-from .game_difficulty import GameDifficulty
+from .game_difficulty import GameDifficulty, DifficultyPresets
 
 import random
 from enum import Enum
@@ -23,7 +24,7 @@ class GameEngine:
     PITCH_SEMITONE_RANGE = range(-12, 13)
     PITCH_TOLERANCE = 4
 
-    DEFAULT_DIFFICULTY = GameDifficulty(True, True, False, False)
+    DEFAULT_DIFFICULTY = DifficultyPresets.MEDIUM
     DEFAULT_CUTOFF_FREQ = 880
 
     def __init__(self, difficulty: GameDifficulty | None = None):
