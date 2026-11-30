@@ -15,6 +15,8 @@ class Assets:
         DYNAMIND = str(Path(__file__).parent / "original_sounds" / "DYNAMIND_9Lana.mp3")
         LA_CUMBIA_DE_LOS_VAQUEROS = str(
             Path(__file__).parent / "original_sounds" / "LA_CUMBIA_DE_LOS_VAQUEROS_Bukano.mp3")
+        BAILANDO_BACHATA = str(Path(__file__).parent / "original_sounds" / "BAILANDO_BACHATA_Chayanne.mp3")
+        AM_I_DREAMING = str(Path(__file__).parent / "original_sounds" / "AM_I_DREAMING_MetroBoomin.mp3")
 
     class Fonts(StrEnum):
         FRANKLIN_NORMAL = str(Path(__file__).parent / "fonts" / "franklin-normal.ttf")
