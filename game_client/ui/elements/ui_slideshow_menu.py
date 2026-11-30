@@ -81,9 +81,9 @@ class UISlideshowMenu(UIData):
 
         if event.type == ui.UI_PRESSED:
             if event.element == self.left_button:
-                self.shift_value(-1)
-            if event.element == self.right_button:
                 self.shift_value(1)
+            if event.element == self.right_button:
+                self.shift_value(-1)
 
     def draw(self, surface: pygame.Surface):
         for element in self.elements:
