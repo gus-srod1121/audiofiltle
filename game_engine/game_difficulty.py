@@ -22,7 +22,7 @@ class GameDifficulty:
 
 
 @dataclass(frozen=True)
-class DifficultyPresets:
+class _DifficultyPresets:
     """
     Contains the difficulty presets
     """
@@ -44,7 +44,7 @@ class DifficultyPresets:
         )
 
 
-DIFFICULTY_PRESETS = DifficultyPresets(
+DIFFICULTY_PRESETS = _DifficultyPresets(
     BABY_EASY=GameDifficulty(
         label="Baby Easy (Pass Filter only)",
         allow_pass_filter=True,
