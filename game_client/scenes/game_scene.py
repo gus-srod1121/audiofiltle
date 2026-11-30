@@ -1,4 +1,5 @@
 from time import time
+from typing import Callable
 
 import pygame
 
@@ -32,12 +33,12 @@ class GameScene(Scene):
         self.background = pygame.Surface(game_client.GAME_WINDOW_SIZE)
         self.background.fill(ui_manager.get_theme()["bg_window"])
 
-        self.og_sound_getter: ui.elements.UISlideshowMenu
-        self.pass_filter_getter: ui.elements.UISlideshowMenu
-        self.cutoff_freq_getter: ui.elements.UISlider
-        self.pitch_shift_getter: ui.elements.UISlider
-        self.convolution_sounds_getter: ui.elements.UISlideshowMenu
-        self.submit_guess_button: ui.elements.UIButton
+        self.og_sound_getter: ui.elements.UISlideshowMenu = None
+        self.pass_filter_getter: ui.elements.UISlideshowMenu = None
+        self.cutoff_freq_getter: ui.elements.UISlider = None
+        self.pitch_shift_getter: ui.elements.UISlider = None
+        self.convolution_sounds_getter: ui.elements.UISlideshowMenu = None
+        self.submit_guess_button: ui.elements.UIButton = None
 
         self.my_graph_image: ui.elements.UIImage
         self.my_audio_button: ui.elements.UIButton
@@ -92,12 +93,18 @@ class GameScene(Scene):
 
     # --- Game ---
     def _get_guess(self, state: GameState):
+        original_sound_path = self.og_sound_getter
+        pass_filter_type = self.pass_filter_getter
+        cutoff_frequency = self.cutoff_freq_getter
+        convolution_sound_path = self.convolution_sounds_getter
+        pitch_semitones = self.pitch_shift_getter
         return GameGuessComponents(
-            self.og_sound_getter.get_value(),
-            self.pass_filter_getter.get_value(),
-            self.cutoff_freq_getter.get_value(),
-            self.convolution_sounds_getter.get_value(),
-            self.pitch_shift_getter.get_value()
+            original_sound_path=original_sound_path if not original_sound_path else original_sound_path.get_value(),
+            pass_filter_type=pass_filter_type if not pass_filter_type else pass_filter_type.get_value(),
+            cutoff_frequency=cutoff_frequency if not cutoff_frequency else cutoff_frequency.get_value(),
+            convolution_sound_path=(convolution_sound_path if not convolution_sound_path
+                                    else convolution_sound_path.get_value()),
+            pitch_semitones=pitch_semitones if not pitch_semitones else pitch_semitones.get_value(),
         )
 
     def _get_my_sample(self, state: GameState):
@@ -240,62 +247,66 @@ class GameScene(Scene):
         )
 
         # Filter passes (Low, High)
-        form_rect = form_rect.copy()
-        form_rect.top = form_rect.bottom - theme["item_margins"]
-        options = state.engine.get_pass_filter_options()
-        self.pass_filter_getter = ui.elements.UISlideshowMenu(
-            [
-                (option.name, option) if option is not None else ("None", None)
-                for option in options
-            ],
-            "Filter Types",
-            rect=form_rect,
-            manager=ui_state,
-        )
+        if state.engine.difficulty.allow_pass_filter:
+            form_rect = form_rect.copy()
+            form_rect.top = form_rect.bottom - theme["item_margins"]
+            options = state.engine.get_pass_filter_options()
+            self.pass_filter_getter = ui.elements.UISlideshowMenu(
+                [
+                    (option.name, option) if option is not None else ("None", None)
+                    for option in options
+                ],
+                "Filter Types",
+                rect=form_rect,
+                manager=ui_state,
+            )
 
         # Cutoff Frequency
-        prev_rect = form_rect
-        form_rect = prev_rect.copy()
-        form_rect.top = prev_rect.bottom
-        slider_rect = form_rect.copy()
-        slider_rect.height = 70
-        self.cutoff_freq_getter = ui.elements.UISlider(
-            state.engine.RAND_CUTOFF_FREQ_RANGE,
-            f"Cutoff Frequency: {state.engine.RAND_CUTOFF_FREQ_RANGE})",
-            rect=slider_rect,
-            use_rect=True,
-            manager=ui_state,
-        )
-        form_rect.bottom = slider_rect.bottom + theme["item_margins"]
+        if state.engine.difficulty.allow_guessing_cutoff:
+            prev_rect = form_rect
+            form_rect = prev_rect.copy()
+            form_rect.top = prev_rect.bottom
+            slider_rect = form_rect.copy()
+            slider_rect.height = 70
+            self.cutoff_freq_getter = ui.elements.UISlider(
+                state.engine.RAND_CUTOFF_FREQ_RANGE,
+                f"Cutoff Frequency: {state.engine.RAND_CUTOFF_FREQ_RANGE})",
+                rect=slider_rect,
+                use_rect=True,
+                manager=ui_state,
+            )
+            form_rect.bottom = slider_rect.bottom + theme["item_margins"]
 
         # Convolution Sounds
-        prev_rect = form_rect
-        form_rect = prev_rect.copy()
-        form_rect.top = prev_rect.bottom
-        options = state.engine.get_convolution_options()
-        self.convolution_sounds_getter = ui.elements.UISlideshowMenu(
-            [
-                (option.name, option) if option is not None else ("None", None)
-                for option in options
-            ],
-            "Convolution Sounds",
-            rect=form_rect,
-            manager=ui_state
-        )
+        if state.engine.difficulty.allow_convolution:
+            prev_rect = form_rect
+            form_rect = prev_rect.copy()
+            form_rect.top = prev_rect.bottom
+            options = state.engine.get_convolution_options()
+            self.convolution_sounds_getter = ui.elements.UISlideshowMenu(
+                [
+                    (option.name, option) if option is not None else ("None", None)
+                    for option in options
+                ],
+                "Convolution Sounds",
+                rect=form_rect,
+                manager=ui_state
+            )
 
         # Pitch Shifting
-        prev_rect = form_rect
-        form_rect = prev_rect.copy()
-        form_rect.top = prev_rect.bottom
-        slider_rect = form_rect.copy()
-        slider_rect.height = 70
-        pitch_range = GameEngine.get_pitch_range()
-        pitch_range = (pitch_range[0], pitch_range[-1])
-        self.pitch_shift_getter = ui.elements.UISlider(
-            pitch_range,
-            f"Pitch: {list(pitch_range)}",
-            rect=slider_rect,
-            use_rect=True,
-            manager=ui_state,
-        )
-        form_rect.bottom = slider_rect.bottom + theme["item_margins"]
+        if state.engine.difficulty.allow_pitch_shifts:
+            prev_rect = form_rect
+            form_rect = prev_rect.copy()
+            form_rect.top = prev_rect.bottom
+            slider_rect = form_rect.copy()
+            slider_rect.height = 70
+            pitch_range = GameEngine.get_pitch_range()
+            pitch_range = (pitch_range[0], pitch_range[-1])
+            self.pitch_shift_getter = ui.elements.UISlider(
+                pitch_range,
+                f"Pitch: {list(pitch_range)}",
+                rect=slider_rect,
+                use_rect=True,
+                manager=ui_state,
+            )
+            form_rect.bottom = slider_rect.bottom + theme["item_margins"]
