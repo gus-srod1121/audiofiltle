@@ -88,7 +88,6 @@ class UIClickable(UIElement, ABC):
 
     def on_click(self):
         pygame.event.post(pygame.Event(ui.UI_PRESSED, {"element": self}))
-        print("poop")
         self.pressed = True
 
     def on_release(self):

@@ -81,15 +81,25 @@ class UISlideshowMenu(UIData):
 
         if event.type == ui.UI_PRESSED:
             if event.element == self.left_button:
-                self.options.rotate(-1)
-                self.option_label.set_text(self.options[0][0])
+                self.shift_value(-1)
             if event.element == self.right_button:
-                self.options.rotate()
-                self.option_label.set_text(self.options[0][0])
+                self.shift_value(1)
 
     def draw(self, surface: pygame.Surface):
         for element in self.elements:
             element.draw(surface)
+
+    def shift_value(self, shift: int):
+        event_values = {
+            "element": self,
+            "old": self.options[0],
+            "new": None
+        }
+        self.options.rotate(shift)
+        self.option_label.set_text(self.options[0][0])
+        event_values["new"] = self.options[0]
+        pygame.event.post(pygame.Event(ui.UI_VALUE_CHANGED, event_values))
+
 
     def get_value(self):
         return self.options[0][1]

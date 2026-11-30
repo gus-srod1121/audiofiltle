@@ -19,8 +19,6 @@ class UIPickableSurface(UIPickable, UIHoverable):
     def process(self, event: pygame.Event):
         UIPickable.process(self, event)
         UIHoverable.process(self, event)
-        if event.type == UI_PRESSED and event.element == self:
-            print("POOP")
 
     def draw(self, surface: pygame.Surface):
         surface.blit(self.surface, self.rect)

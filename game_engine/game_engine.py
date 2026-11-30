@@ -1,5 +1,5 @@
-from .game_difficulty import GameDifficulty
 from .game_guess_components import GameGuessComponents
+from .game_difficulty import GameDifficulty
 
 import random
 from enum import Enum
@@ -34,7 +34,6 @@ class GameEngine:
         self.attempts_left = 0
         self.won = False
 
-        self.difficulty = difficulty if difficulty is not None else GameDifficulty()
         self.target_audio_components = GameGuessComponents()
 
     # region Getters
@@ -103,8 +102,7 @@ class GameEngine:
             original_sound_path=random_sound_choice,
             pass_filter_type=random_pass_filter,
             cutoff_frequency=random_cutoff_frequency,
-            convolution_sound_path=random_convolution_choice,
-            pitch_semitones=random_pitch,
+            convolution_sound_path=random_convolution_choice
         )
         return self.target_audio_components
 
@@ -116,13 +114,13 @@ class GameEngine:
             self.play_target_audio()
 
     @staticmethod
-    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION,
-                           offset: float = 0.0) -> AudioSample:
+    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0,
+                           volume: float = 0.5) -> AudioSample:
         try:
             sample = AudioSample.from_file(
                 filepath=components.original_sound_path,
                 max_duration=duration,
-                volume=0.5,
+                volume=volume,
                 offset=offset,
             )
         except FileNotFoundError:
@@ -173,9 +171,13 @@ class GameEngine:
         self.stop_game()
         self.start_game()
 
+    def cheat_win(self):
+        """Straight up submits the target audio"""
+        self.submit_guess(self.target_audio_components)
+
     def submit_guess(self, guess: GameGuessComponents):
         if not self.is_running:
-            raise RuntimeError("Game is not running")
+            print("Warning: Submitting guess when game is not running")
 
         self.attempts_left -= 1
 
