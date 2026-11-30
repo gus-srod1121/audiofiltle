@@ -11,6 +11,7 @@ class GameStatus(Enum):
     WON = 1
     LOST = 2
 
+
 class GameEngine:
     MAX_ATTEMPTS = 2
     CLIP_DURATION = 5.0
@@ -43,7 +44,8 @@ class GameEngine:
     def get_convolution_options():
         """Gets a list of all possible convolution options."""
         return [None, *list(Assets.Convolution)]
-    #endregion
+
+    # endregion
 
     def generate_random_target_game_audio(self):
         random_sound_choice = random.choice(self.get_original_sound_options())
@@ -75,13 +77,14 @@ class GameEngine:
             self.play_target_audio()
 
     @staticmethod
-    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0) -> AudioSample:
+    def build_audio_sample(components: GameGuessComponents, duration: float = CLIP_DURATION, offset: float = 0.0,
+                           volume: float = 0.5) -> AudioSample:
         try:
             sample = AudioSample.from_file(
                 filepath=components.original_sound_path,
                 max_duration=duration,
-                volume = 0.5,
-                offset = offset,
+                volume=volume,
+                offset=offset,
             )
         except FileNotFoundError:
             print(f"File not found: {components.original_sound_path}")

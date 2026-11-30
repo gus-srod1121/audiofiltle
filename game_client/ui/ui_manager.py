@@ -46,7 +46,7 @@ def get_theme():
         "item_margins": 10,
 
         "caption_value_offsetx": 5,
-        "caption_value_offsety": 8,
+        "caption_value_offsety": 4,
     }
 
 

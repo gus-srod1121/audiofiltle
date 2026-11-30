@@ -8,6 +8,8 @@ from game_client.ui.ui_manager import get_theme
 
 
 class UISlider(UIData, UIClickable, UIHoverable):
+    CHANGE_THRESHOLD = 0.05
+
     def __init__(
             self,
             values_range: Tuple[float, float] = (0, 1),
@@ -116,20 +118,24 @@ class UISlider(UIData, UIClickable, UIHoverable):
             element.draw(surface)
 
     def set_value(self):
+        slider_percent = self.calculate_slider_percent()
+        if abs(slider_percent - self.slider_percent) < UISlider.CHANGE_THRESHOLD:
+            return
         event_values = {
             "element": self,
             "old": self.slider_percent,
-            "new": None
+            "new": slider_percent
         }
+        self.slider_percent = slider_percent
         self.value_label.set_text(self._get_str_value())
-        self.slider_percent = (
-                (self.slider_knob.rect.left - self.slider_knob.constrain.left) /
-                (self.slider_knob.constrain.width - self.slider_knob.rect.width))
-        event_values["new"] = self.slider_percent
         pygame.event.post(pygame.Event(ui.UI_VALUE_CHANGED, event_values))
 
     def get_value(self):
         return round(self.slider_percent * self._distance + self.range[0], self.round_to)
+
+    def calculate_slider_percent(self):
+        return (self.slider_knob.rect.left - self.slider_knob.constrain.left) / (
+                self.slider_knob.constrain.width - self.slider_knob.rect.width)
 
     def _get_str_value(self):
         return str(self.get_value()) + " Hz"
