@@ -111,7 +111,7 @@ class GameEngine:
     @staticmethod
     def play_audio_sample(sample: AudioSample):
         if sample is not None:
-            sample.play()
+            sample.play(False)
 
     def start_game(self):
         self.is_running = True

@@ -100,7 +100,6 @@ class UISlideshowMenu(UIData):
         event_values["new"] = self.options[0]
         pygame.event.post(pygame.Event(ui.UI_VALUE_CHANGED, event_values))
 
-
     def get_value(self):
         return self.options[0][1]
 
