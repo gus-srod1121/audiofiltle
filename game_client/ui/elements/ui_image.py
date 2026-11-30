@@ -3,6 +3,7 @@ from typing import Tuple
 
 import pygame
 
+from game_client.ui import ui_manager
 from game_client.ui.elements.ui_interfaces import UIElement
 from game_client.ui.ui_manager import get_theme
 
@@ -26,7 +27,7 @@ class UILabel(UIElement):
         self.set_image(image)
 
     def draw(self, surface: pygame.Surface):
-        surface.blit(self.image, self.rect)
+        surface.blit(self.image, ui_manager.get_centered_pos(self.image.get_rect(), self.rect))
 
     def set_image(self, image: pygame.Surface):
         if self.size:
