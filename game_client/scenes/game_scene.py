@@ -1,6 +1,3 @@
-from time import time
-from typing import Callable
-
 import pygame
 
 import game_client
@@ -33,12 +30,12 @@ class GameScene(Scene):
         self.background = pygame.Surface(game_client.GAME_WINDOW_SIZE)
         self.background.fill(ui_manager.get_theme()["bg_window"])
 
-        self.og_sound_getter: ui.elements.UISlideshowMenu = None
-        self.pass_filter_getter: ui.elements.UISlideshowMenu = None
-        self.cutoff_freq_getter: ui.elements.UISlider = None
-        self.pitch_shift_getter: ui.elements.UISlider = None
-        self.convolution_sounds_getter: ui.elements.UISlideshowMenu = None
-        self.submit_guess_button: ui.elements.UIButton = None
+        self.og_sound_getter: ui.elements.UISlideshowMenu | None = None
+        self.pass_filter_getter: ui.elements.UISlideshowMenu | None = None
+        self.cutoff_freq_getter: ui.elements.UISlider | None = None
+        self.pitch_shift_getter: ui.elements.UISlider | None = None
+        self.convolution_sounds_getter: ui.elements.UISlideshowMenu | None = None
+        self.submit_guess_button: ui.elements.UIButton
 
         self.my_graph_image: ui.elements.UIImage
         self.my_audio_button: ui.elements.UIButton
@@ -248,65 +245,69 @@ class GameScene(Scene):
 
         # Filter passes (Low, High)
         if state.engine.difficulty.allow_pass_filter:
-            form_rect = form_rect.copy()
-            form_rect.top = form_rect.bottom - theme["item_margins"]
-            options = state.engine.get_pass_filter_options()
-            self.pass_filter_getter = ui.elements.UISlideshowMenu(
-                [
-                    (option.name, option) if option is not None else ("None", None)
-                    for option in options
-                ],
-                "Filter Types",
-                rect=form_rect,
-                manager=ui_state,
-            )
+            form_rect = self._pass_filter_getter(state, form_rect)
 
         # Cutoff Frequency
         if state.engine.difficulty.allow_guessing_cutoff:
-            prev_rect = form_rect
-            form_rect = prev_rect.copy()
-            form_rect.top = prev_rect.bottom
-            slider_rect = form_rect.copy()
-            slider_rect.height = 70
-            self.cutoff_freq_getter = ui.elements.UISlider(
-                state.engine.RAND_CUTOFF_FREQ_RANGE,
-                f"Cutoff Frequency: {state.engine.RAND_CUTOFF_FREQ_RANGE})",
-                rect=slider_rect,
-                use_rect=True,
-                manager=ui_state,
-            )
-            form_rect.bottom = slider_rect.bottom + theme["item_margins"]
+            form_rect = self._cutoff_slider(state, form_rect)
 
         # Convolution Sounds
         if state.engine.difficulty.allow_convolution:
-            prev_rect = form_rect
-            form_rect = prev_rect.copy()
-            form_rect.top = prev_rect.bottom
-            options = state.engine.get_convolution_options()
-            self.convolution_sounds_getter = ui.elements.UISlideshowMenu(
-                [
-                    (option.name, option) if option is not None else ("None", None)
-                    for option in options
-                ],
-                "Convolution Sounds",
-                rect=form_rect,
-                manager=ui_state
-            )
+            form_rect = self._convolution_getter(state, form_rect)
 
         # Pitch Shifting
         if state.engine.difficulty.allow_pitch_shifts:
-            prev_rect = form_rect
-            form_rect = prev_rect.copy()
-            form_rect.top = prev_rect.bottom
-            slider_rect = form_rect.copy()
-            slider_rect.height = 70
-            pitch_range = GameEngine.get_pitch_range()
-            pitch_range = (pitch_range[0], pitch_range[-1])
-            self.pitch_shift_getter = ui.elements.UISlider(
-                pitch_range,
-                f"Pitch: {list(pitch_range)}",
-                rect=slider_rect,
-                use_rect=True,
-                manager=ui_state,
-            )
-            form_rect.bottom = slider_rect.bottom + theme["item_margins"]
+            self._pitch_slider(state, form_rect)
+
+    @ui_manager.create_next_element
+    def _pass_filter_getter(self, state: GameState, form_rect: pygame.Rect):
+        form_rect.top -= ui_manager.get_theme()["item_margins"]
+        options = state.engine.get_pass_filter_options()
+        self.pass_filter_getter = ui.elements.UISlideshowMenu(
+            [
+                (option.name, option) if option is not None else ("None", None)
+                for option in options
+            ],
+            "Filter Types",
+            rect=form_rect,
+            manager=state.ui_manager,
+        )
+        return form_rect
+
+    @ui_manager.create_slider
+    def _cutoff_slider(self, state: GameState, slider_rect: pygame.Rect):
+        self.cutoff_freq_getter = ui.elements.UISlider(
+            state.engine.RAND_CUTOFF_FREQ_RANGE,
+            f"Cutoff Frequency: {state.engine.RAND_CUTOFF_FREQ_RANGE})",
+            rect=slider_rect,
+            use_rect=True,
+            manager=state.ui_manager,
+        )
+        return slider_rect
+
+    @ui_manager.create_next_element
+    def _convolution_getter(self, state: GameState, form_rect: pygame.Rect):
+        options = state.engine.get_convolution_options()
+        self.convolution_sounds_getter = ui.elements.UISlideshowMenu(
+            [
+                (option.name, option) if option is not None else ("None", None)
+                for option in options
+            ],
+            "Convolution Sounds",
+            rect=form_rect,
+            manager=state.ui_manager
+        )
+        return form_rect
+
+    @ui_manager.create_slider
+    def _pitch_slider(self, state: GameState, slider_rect: pygame.Rect):
+        pitch_range = GameEngine.get_pitch_range()
+        pitch_range = (pitch_range[0], pitch_range[-1])
+        self.pitch_shift_getter = ui.elements.UISlider(
+            pitch_range,
+            f"Pitch: {list(pitch_range)}",
+            rect=slider_rect,
+            use_rect=True,
+            manager=state.ui_manager
+        )
+        return slider_rect
