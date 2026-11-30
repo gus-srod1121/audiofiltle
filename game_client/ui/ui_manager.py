@@ -1,4 +1,4 @@
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Callable
 
 import pygame.event
 from pygame import Font
@@ -62,6 +62,25 @@ def get_font(
 def get_centered_pos(inner: pygame.Rect, container: pygame.Rect):
     return container.centerx - inner.width / 2, container.centery - inner.height / 2
 
+def create_next_element(element_factory: Callable[[object, GameState, pygame.Rect], pygame.Rect]):
+    def wrapper(self, state, form_rect: pygame.Rect):
+        prev_rect = form_rect
+        _form_rect = prev_rect.copy()
+        _form_rect.top = prev_rect.bottom
+        return element_factory(self, state, _form_rect)
+
+    return wrapper
+
+def create_slider(element_factory: Callable[[object, Any, pygame.Rect], pygame.Rect]):
+    def wrapper(self, state, form_rect: pygame.Rect):
+        theme = get_theme()
+        slider_rect = form_rect.copy()
+        slider_rect.height = 70
+        slider_rect = element_factory(self, state, slider_rect)
+        form_rect.bottom = slider_rect.bottom + theme["item_margins"]
+        return form_rect
+
+    return create_next_element(wrapper)
 
 class UIManager:
 
