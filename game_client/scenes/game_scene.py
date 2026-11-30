@@ -282,6 +282,7 @@ class GameScene(Scene):
             rect=slider_rect,
             use_rect=True,
             manager=state.ui_manager,
+            suffix="Hz"
         )
         return slider_rect
 
@@ -308,6 +309,7 @@ class GameScene(Scene):
             f"Pitch: {list(pitch_range)}",
             rect=slider_rect,
             use_rect=True,
-            manager=state.ui_manager
+            manager=state.ui_manager,
+            suffix="steps"
         )
         return slider_rect
