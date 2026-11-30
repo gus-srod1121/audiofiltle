@@ -77,7 +77,7 @@ class ResultsScene(Scene):
         menu_button_rect = button_rect.copy()
         # menu_button_rect.size = (-theme["menu_button_paddingx"], -theme["menu_button_paddingy"])
         button_rect.size = get_scaled_button(UIResources.LongRoundedButton.UP, 1.2).size
-        menu_button_rect.top = button_rect.centery + 2* theme["item_margins"]
+        menu_button_rect.top = button_rect.centery + 2 * theme["item_margins"]
         self.main_menu_button = ui.elements.UIImageButton(
             button_up=UIResources.LongRoundedButton.UP,
             button_hovered=UIResources.LongRoundedButton.HOVERED,
