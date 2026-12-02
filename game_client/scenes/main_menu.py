@@ -28,7 +28,7 @@ class MainMenuScene(scene.Scene):
             -1)
 
         ui.elements.UILabel(
-            "AudioFiltl",
+            "AudioFiltle",
             theme["title_font_size"],
             colour=theme["bg_normal"],
             manager=state.ui_manager,
