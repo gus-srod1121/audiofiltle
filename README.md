@@ -11,7 +11,7 @@ Before playing you will need a couple things to run it:
 
 - [Python 3.12+](https://www.python.org/downloads/)
 - Clone this repository
--  `git clone https://github.com/gus-srod1121/audiofiltle.git`
+`git clone https://github.com/gus-srod1121/audiofiltle.git`
 - or download as a [.zip](https://github.com/gus-srod1121/audiofiltle/archive/refs/heads/main.zip)
 
 1. Create a virtual environment:
